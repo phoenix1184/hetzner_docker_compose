@@ -1,0 +1,35 @@
+services:
+  # wikijs
+  wiki:
+    container_name: wikijs
+    image: ghcr.io/requarks/wiki
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+#      - wiki_net
+      - t3_proxy    
+    volumes:
+      - $APPDIR/wikijs/config:/config
+      - $APPDIR/wikijs/data:/data
+      - $APPDIR/wikijs/data/content:/wiki/data/content
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: postgres_17
+      DB_PORT: 5432
+      DB_USER: $postgres_DB_USER
+      DB_PASS_FILE: /run/secrets/postgres_db_pass
+      DB_NAME: $wiki_DB_NAME
+    secrets:
+      - postgres_db_pass
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.wikijs-rtr.entrypoints=websecure-external,websecure"
+      - "traefik.http.routers.wikijs-rtr.rule=Host(`wiki.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.wikijs-rtr.middlewares=chain-authentik-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.wikijs-rtr.service=wikijs-svc"
+      - "traefik.http.services.wikijs-svc.loadbalancer.server.port=3000"

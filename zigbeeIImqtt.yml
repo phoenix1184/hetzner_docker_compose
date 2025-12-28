@@ -1,0 +1,44 @@
+services:
+  # ZIGBEE 2 MQTT
+  zigbee2mqtt:
+    container_name: zigbee2mqtt
+    image: koenkk/zigbee2mqtt
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["home", "all"]
+    networks:
+      - t3_proxy
+    expose:
+      - 8099
+#    ports:
+#      - 8099:8099
+    extra_hosts:
+      - mqtt.myiot.onl:10.100.0.3
+    volumes:
+      - $APPDIR/z2m/data:/app/data
+      - /run/udev:/run/udev:ro
+    environment:
+      - TZ=$TZ
+      - Z2M_WATCHDOG=5,15,30,60,90,120
+#    devices:
+#      # Make sure this matched your adapter location
+#      - /dev/serial/by-id/usb-Texas_Instruments_TI_CC2531_USB_CDC___0X00124B0018ED3DDF-if00:/dev/ttyACM0
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.zigbee-rtr.entrypoints=websecure"
+      - "traefik.http.routers.zigbee-rtr.rule=Host(`zigbee.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.zigbee-rtr.middlewares=chain-no-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.zigbee-rtr.service=zigbee-svc"
+      - "traefik.http.services.zigbee-svc.loadbalancer.server.port=8099"
+    depends_on:
+      - mosquitto
+    healthcheck:
+      test: "wget --no-verbose --tries=3 --header 'Host: zigbee.myiot.onl' --spider http://localhost:8099 || exit 1"
+      start_period: 20s
+      interval: 30s
+      retries: 5
+      timeout: 5s

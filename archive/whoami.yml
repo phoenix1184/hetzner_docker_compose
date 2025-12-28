@@ -1,0 +1,21 @@
+services:
+  # WhoAmI - For Testing and Troubleshooting
+  whoami:
+    container_name: whoami
+    image: traefik/whoami
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.whoami-rtr.entrypoints=websecure-external"
+      - "traefik.http.routers.whoami-rtr.rule=Host(`whoami.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.whoami-rtr.middlewares=chain-no-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.whoami-rtr.service=whoami-svc"
+      - "traefik.http.services.whoami-svc.loadbalancer.server.port=80"

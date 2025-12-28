@@ -1,0 +1,76 @@
+services:
+  #mongodb
+  unifi-db:
+    image: docker.io/mongo:4.4
+    container_name: unifi-db
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
+    volumes:
+      - $APPDIR/unifi/database:/data/db
+      - $APPDIR/unifi/database/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+
+  #unifi
+  unifi-network-application:
+    image: lscr.io/linuxserver/unifi-network-application:latest
+    container_name: unifi-network-application
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
+    environment:
+      - PUID=$PUID
+      - PGID=$PGID
+      - TZ=$TZ
+      - MONGO_USER=unifius
+      - MONGO_PASS=Xie9U2rrQzCz
+      - MONGO_HOST=unifi-db
+      - MONGO_PORT=27017
+      - MONGO_DBNAME=unifi
+      - MEM_LIMIT=1024 #optional
+      - MEM_STARTUP=1024 #optional
+   #   - MONGO_TLS= #optional
+   #   - MONGO_AUTHSOURCE= #optional
+    volumes:
+      - $APPDIR/unifi:/config
+    ports:
+      - 8443:8443
+      - 8082:8082
+#      - 1900:1900/udp #optional
+#      - 8843:8843 #optional
+#      - 8880:8880 #optional
+#      - 6789:6789 #optional
+#      - 5514:5514/udp #optional
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=t3_proxy" 
+
+      - "traefik.http.routers.unifi-web.entrypoints=websecure"
+      - "traefik.http.routers.unifi-inform.entrypoints=web"
+
+      - "traefik.http.routers.unifi-inform.priority=1000"
+
+      - "traefik.http.routers.unifi-web.rule=Host(`unifi.$DOMAINNAME_1`)"
+      - "traefik.http.routers.unifi-inform.rule=Host(`unifi.$DOMAINNAME_1`)"
+
+      - "traefik.http.routers.unifi-web.tls=true"
+#      - "traefik.http.routers.unifi-inform.tls=false"
+
+      - "traefik.http.routers.unifi-web.tls.certresolver=dns-cloudflare"
+      - "traefik.http.routers.unifi-web.tls.options=tls-opts@file"
+
+      - "traefik.http.routers.unifi-web.service=unifiweb"
+      - "traefik.http.routers.unifi-inform.service=unifiinform"
+
+      - "traefik.http.services.unifiweb.loadbalancer.server.port=8443"
+      - "traefik.http.services.unifiweb.loadbalancer.server.scheme=https"
+
+      - "traefik.http.services.unifiinform.loadbalancer.server.port=8082"
+#      - "traefik.http.services.unifiinform.loadbalancer.server.scheme=http"
+    depends_on:
+      - unifi-db

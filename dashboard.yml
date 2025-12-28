@@ -1,0 +1,25 @@
+services:
+  # dashboard homepage
+  dashboard:
+    container_name: dashboard  
+    image: ghcr.io/gethomepage/homepage:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
+      - socket_proxy
+    volumes:
+      - $APPDIR/dashboard/config:/app/config # Make sure your local config directory exists
+    environment:
+      - TZ=$TZ
+      - DOCKER_HOST=tcp://socket-proxy:2375
+      - HOMEPAGE_ALLOWED_HOSTS=dashboard.myiot.onl
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.dashboard-rtr.entrypoints=websecure-external,websecure"
+      - "traefik.http.routers.dashboard-rtr.rule=Host(`dashboard.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.dashboard-rtr.middlewares=chain-no-auth@file"

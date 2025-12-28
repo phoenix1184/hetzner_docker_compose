@@ -1,0 +1,37 @@
+services:
+  # Webtop
+  webtop:
+    container_name: webtop
+    image: linuxserver/webtop:debian-kde
+    security_opt:
+      - seccomp:unconfined #optional
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
+    environment:
+      - PUID=$PUID
+      - PGID=$PGID
+      - TZ=$TZ
+#      - SUBFOLDER=/ #optional
+      - TITLE=Webtop #optional
+      - VNC_PW=password
+#    volumes:
+#      - /path/to/data:/config
+ #     - /var/run/docker.sock:/var/run/docker.sock #optional
+#    ports:
+#      - 3000:3000
+#      - 3001:3001
+#    devices:
+#      - /dev/dri:/dev/dri #optional
+    shm_size: "2gb" #optional
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.webtop-rtr.entrypoints=websecure-external"
+      - "traefik.http.routers.webtop-rtr.rule=Host(`webtop.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.webtop-rtr.middlewares=chain-authentik-auth@file"
+#      # HTTP Services
+#      - "traefik.http.routers.webtop-rtr.service=webtop-svc"
+#      - "traefik.http.services.webtop-svc.loadbalancer.server.port=80"

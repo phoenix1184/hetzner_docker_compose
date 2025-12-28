@@ -1,0 +1,38 @@
+services:
+  # searxng
+  searxng:
+    container_name: searxng
+    image: searxng/searxng:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
+    environment:
+      - SEARXNG_REDIS_URL=redis://redis
+    volumes:
+      - $APPDIR/searxng/searxng:/etc/searxng:rw
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"  
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.searxng-rtr.entrypoints=websecure-external"
+      - "traefik.http.routers.searxng-rtr.rule=Host(`search.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.searxng-rtr.middlewares=chain-no-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.searxng-rtr.service=searxng-svc"
+      - "traefik.http.services.searxng-svc.loadbalancer.server.port=8080"
+
+

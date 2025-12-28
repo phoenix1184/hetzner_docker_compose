@@ -1,0 +1,58 @@
+services:
+  gotify:
+    container_name: gotify
+    hostname: gotify
+    image: gotify/server
+    restart: $RESTARTPOL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      t3_proxy: null
+    environment:
+      GOTIFY_REGISTRATION:       'false'
+    volumes:
+      - $APPDIR/gotify/gotify-data:/app/data
+    labels:
+      traefik.docker.network: t3_proxy
+      traefik.enable: "true"
+      traefik.http.routers.gotify-secure.entrypoints: websecure-external,websecure
+      traefik.http.routers.gotify-secure.middlewares: chain-no-auth@file
+      traefik.http.routers.gotify-secure.rule: Host(`push.$DOMAINNAME_1`)
+      traefik.http.routers.gotify-secure.service: gotify
+      traefik.http.routers.gotify-secure.tls: "true"
+      traefik.http.routers.gotify-secure.tls.certresolver: dns-cloudflare
+      traefik.http.routers.gotify.entrypoints: web-external,web
+      traefik.http.routers.gotify.rule: Host(`push.$DOMAINNAME_1`)
+      traefik.http.services.gotify.loadbalancer.server.port: "80"
+
+  igotify-notification: # (iGotify-Notification-Assistent)
+    container_name: igotify
+    hostname: igotify
+    image: ghcr.io/androidseb25/igotify-notification-assist:latest
+    restart: $RESTARTPOL
+    security_opt:
+      - no-new-privileges:true
+    pull_policy: always
+    volumes:
+      - $APPDIR/gotify/igotify-data:/app/data 
+    environment:                 # option environment see above note
+      GOTIFY_URLS: 'http://gotify'
+      GOTIFY_CLIENT_TOKENS: 'CBn.v4g7CBv8nvY'
+      SECNTFY_TOKENS: 'NTFY-DEVICE-qG11q6ZhzGktdIg6PU4kz1OIrbnsycdKLlOrfyEmYkB7O2djaPnKf9'
+      ENABLE_SCALAR_UI: 'true'   
+    labels:
+      traefik.docker.network: t3_proxy
+      traefik.enable: "true"
+      traefik.http.routers.igotify-secure.entrypoints: websecure-external,websecure
+      traefik.http.routers.igotify-secure.middlewares: chain-no-auth@file
+      traefik.http.routers.igotify-secure.rule: Host(`apipush.$DOMAINNAME_1`)
+      traefik.http.routers.igotify-secure.service: igotify
+      traefik.http.routers.igotify-secure.tls: "true"
+      traefik.http.routers.igotify-secure.tls.certresolver: dns-cloudflare
+      traefik.http.routers.igotify.entrypoints: web-external,web
+      traefik.http.routers.igotify.rule: Host(`apipush.$DOMAINNAME_1`)
+      traefik.http.services.igotify.loadbalancer.server.port: "8080"
+    networks:
+      t3_proxy: null
+    depends_on:
+      - gotify

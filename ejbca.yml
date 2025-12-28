@@ -1,0 +1,39 @@
+services:
+  # ejbca
+  ejbca:
+    hostname: pki.myiot.onl
+    container_name: ejbca
+    image: keyfactor/ejbca-ce:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["core", "all"]
+    networks:
+      - t3_proxy
+    environment:
+      - PUID=$PUID
+      - PGID=$PGID
+      - TZ=$TZ
+      - DATABASE_JDBC_URL=jdbc:postgresql://postgres_17:5432/ejbca
+      - DATABASE_USER=$postgres_DB_USER
+      - DATABASE_PASSWORD=$postgres_DB_PASS
+      - LOG_LEVEL_APP=INFO
+      - LOG_LEVEL_SERVER=INFO
+      - TLS_SETUP_ENABLED=simple
+      - EJBCA_HTTPSERVER_PROXIED=false
+      - PROXY_HTTP_Bind=0.0.0.0
+      - PASSWORD_ENCRYPTION_KEY=$password_encription_key
+    ports:
+      - "8773:8443"
+#    volumes:
+#      - $APPDIR/ejbca:/mnt/persistent
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.ejbca-rtr.entrypoints=websecure"
+      - "traefik.http.routers.ejbca-rtr.rule=Host(`pki.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.ejbca-rtr.middlewares=chain-no-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.ejbca-rtr.service=ejbca-svc"
+      - "traefik.http.services.ejbca-svc.loadbalancer.server.port=8443"

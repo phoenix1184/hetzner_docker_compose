@@ -1,0 +1,40 @@
+########################### NETWORKS
+networks:
+  default:
+    driver: bridge  
+  t3_proxy:
+    name: t3_proxy
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $t3_proxy_ip
+  socket_proxy:
+    name: socket_proxy
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $socket_proxy_ip
+  authentik_net:
+    name: authentik_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $authentik_net_ip
+  unifi_net:
+    name: unifi_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $unifi_net_ip
+  crowdsec_net:
+    name: crowdsec_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $crowdsec_net_ip
+  gotify_net:
+    name: gotify_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $gotify_net_ip

@@ -1,0 +1,82 @@
+services:  # CrowdSec - Open-source & collaborative security IPS
+  crowdsec:
+    container_name: crowdsec
+    image: crowdsecurity/crowdsec:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["core", "all"]
+    networks:
+      crowdsec_net:
+        ipv4_address: 192.168.160.245
+    ports:
+      - 8383:8080
+    volumes:
+      - $DOCKERDIR/logs/hetzner/traefik:/logs/hetzner/traefik:ro
+      - /var/log:/var/log:ro
+      - $APPDIR/crowdsec/data:/var/lib/crowdsec/data
+      - $APPDIR/crowdsec/config:/etc/crowdsec  
+    environment:
+      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors crowdsecurity/iptables crowdsecurity/linux"
+      GID: $PGID
+      CUSTOM_HOSTNAME: $CSHOSTNAME
+      TZ: $TZ
+
+  # CrowdSec Bouncer - Traefik
+  crowdsec-bouncer-traefik:
+    container_name: crowdsec-bouncer-traefik
+    image: fbonalair/traefik-crowdsec-bouncer:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["core", "all"]
+    networks:
+      - crowdsec_net
+    ports: 
+      - 8484:8080 
+    environment:
+      - PORT=8484
+      - GIN_MODE=release # default is debug (more logs)
+      - CROWDSEC_BOUNCER_API_KEY=$CROWDSEC_BOUNCER_TRAEFIK_API_KEY
+      - CROWDSEC_AGENT_HOST=crowdsec:8383 # CrowdSec host and port
+      - CROWDSEC_BOUNCER_LOG_LEVEL=2 # https://pkg.go.dev/github.com/rs/zerolog#readme-leveled-logging
+      - TZ=$TZ
+
+
+#  # CrowdSec Bouncer - Cloudflare
+#  cloudflare-bouncer:
+#    container_name: crowdsec-cloudflare-bouncer
+#    image: crowdsecurity/cloudflare-bouncer
+#    security_opt:
+#      - no-new-privileges:true
+#    restart: $RESTARTPOL
+#    profiles: ["security", "all"]
+#    networks:
+#      - t3_proxy
+#    volumes:
+#      - $APPDIR/cloudflare-bouncer/cfg.yaml:/etc/crowdsec/bouncers/crowdsec-cloudflare-bouncer.yaml
+#
+#  # CrowdSec Blocklist Mirror - For PiHole/AdGuard Use
+#  crowdsec-blocklist:
+#    container_name: crowdsec-blocklist
+#    image: crowdsecurity/blocklist-mirror
+#    security_opt:
+#      - no-new-privileges:true
+#    restart: $RESTARTPOL
+#    profiles: ["security", "all"]
+#    networks:
+#      - t3_proxy
+#    ports: 
+#      - 41412:41412
+#    volumes:
+#      - $APPDIR/crowdsec-blocklist/cfg.yaml:/etc/crowdsec/bouncers/crowdsec-blocklist-mirror.yaml
+#    labels:
+#      - "traefik.enable=true"
+#      # HTTP Routers
+#      - "traefik.http.routers.blocklist-rtr.entrypoints=websecure"
+#      - "traefik.http.routers.blocklist-rtr.rule=Host(`blocklist.$DOMAINNAME_1`)"
+#      # Middlewares
+#      - "traefik.http.routers.blocklist-rtr.middlewares=chain-no-auth@file"
+#      # HTTP Services
+#      - "traefik.http.routers.blocklist-rtr.service=blocklist-svc"
+#      - "traefik.http.services.blocklist-svc.loadbalancer.server.port=80"

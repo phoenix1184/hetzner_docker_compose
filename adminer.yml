@@ -1,0 +1,23 @@
+services:
+  # adminer php
+  adminer:
+    container_name: adminer
+    image: adminer:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["databases", "all"]
+    networks:
+      - t3_proxy
+    environment:
+      - TZ=$TZ
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.adminer-rtr.entrypoints=websecure"
+      - "traefik.http.routers.adminer-rtr.rule=Host(`adminer.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.adminer-rtr.middlewares=chain-authentik-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.adminer-rtr.service=adminer-svc"
+      - "traefik.http.services.adminer-svc.loadbalancer.server.port=8080"

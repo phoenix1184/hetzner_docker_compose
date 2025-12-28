@@ -1,0 +1,47 @@
+services:
+  # Mosquitto
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["home", "all"]
+    networks:
+      - t3_proxy
+    expose:
+      - 1883
+      - 9001
+    volumes:
+      - $APPDIR/mosquitto/config:/mosquitto/config
+      - $APPDIR/mosquitto/data:/mosquitto/data
+      - $APPDIR/mosquitto:/etc/mosquitto
+      - $DOCKERDIR/logs/hetzner/mosquitto:/mosquitto/log
+    environment:     
+      - TZ=$TZ
+    labels:
+      - "traefik.enable=true"
+
+      - "traefik.docker.network=t3_proxy"
+
+
+      - "traefik.tcp.services.mqtt.loadbalancer.server.port=1883"
+      - "traefik.http.services.mqttsecure.loadbalancer.server.port=9001"
+
+      - "traefik.tcp.routers.tcpr_mqtt.entrypoints=mqtt"
+      - "traefik.http.routers.tcpr_mqttsecure.entrypoints=mqttsecure"
+
+      - "traefik.tcp.routers.tcpr_mqtt.rule=HostSNI(`mqtt.$DOMAINNAME_1`)"
+      - "traefik.http.routers.tcpr_mqttsecure.rule=Host(`mqtt.$DOMAINNAME_1`)"
+
+      - "traefik.tcp.routers.tcpr_mqtt.service=mqtt"
+      - "traefik.http.routers.tcpr_mqttsecure.service=mqttsecure"
+
+      - "traefik.tcp.routers.tcpr_mqtt.tls=true"
+      - "traefik.http.routers.tcpr_mqttsecure.tls=true"
+
+      - "traefik.tcp.routers.tcpr_mqtt.tls.options=tls-opts@file"
+      - "traefik.http.routers.tcpr_mqttsecure.tls.options=tls-opts@file"
+
+      - "traefik.tcp.routers.tcpr_mqtt.tls.certresolver=dns-cloudflare"
+      - "traefik.http.routers.tcpr_mqttsecure.tls.certresolver=dns-cloudflare"

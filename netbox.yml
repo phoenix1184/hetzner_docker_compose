@@ -1,0 +1,90 @@
+services:
+#  #netbox redis
+#  netbox_redis:
+#    container_name: netbox_redis
+#    image: redis:7-alpine
+#    command: redis-server
+#    security_opt:
+#      - no-new-privileges:true
+#    restart: $RESTARTPOL
+#    profiles: ["maintenance", "all"]
+#    networks:
+#      - netbox_net
+#    user: 1000:999
+#    volumes:
+#      - $APPDIR/netbox/redis_data:/data
+
+  #netbox
+  netbox: &netbox
+    container_name: netbox
+    image: lscr.io/linuxserver/netbox:latest
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["maintenance", "all"]
+    networks:
+      - t3_proxy
+    volumes:
+      - $APPDIR/netbox/netbox_config:/config  
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID 
+      - ALLOWED_HOST=netbox.myiot.onl
+      - FILE__SECRET_KEY=/run/secrets/netbox_secret_key
+      - SKIP_SUPERUSER=true
+      - DB_USER=$postgres_DB_USER
+      - FILE__DB_PASSWORD=/run/secrets/postgres_db_pass
+      - DB_NAME=$netbox_DB_NAME
+      - DB_HOST=postgres_17
+      - DB_PORT=5432
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      #- REDIS_PASSWORD=<REDIS_PASSWORD>
+      - REDIS_DB_TASK=0 # Database ID for tasks
+      - REDIS_DB_CACHE=1 # Database ID for cache
+      #- REMOTE_AUTH_ENABLED=<REMOTE_AUTH_ENABLED> #optional
+      #- REMOTE_AUTH_BACKEND=<REMOTE_AUTH_BACKEND> #optional
+      #- REMOTE_AUTH_HEADER=<REMOTE_AUTH_HEADER> #optional
+      #- REMOTE_AUTH_AUTO_CREATE_USER=<REMOTE_AUTH_AUTO_CREATE_USER> #optional
+      #- REMOTE_AUTH_DEFAULT_GROUPS=<REMOTE_AUTH_DEFAULT_GROUPS> #optional
+      #- REMOTE_AUTH_DEFAULT_PERMISSIONS=<REMOTE_AUTH_DEFAULT_PERMISSIONS> #optional
+      - EMAIL_SERVER='smtp.mail.me.com'
+      - EMAIL_PORT=587
+      - EMAIL_USERNAME=''
+      - EMAIL_FROM_EMAIL=''
+      - EMAIL_PASSWORD=''
+      - EMAIL_USE_SSL=False
+      - EMAIL_USE_TLS=True
+      - EMAIL_TIMEOUT=10  # seconds
+      - RACK_ELEVATION_DEFAULT_UNIT_HEIGHT=24
+      - RACK_ELEVATION_DEFAULT_UNIT_WIDTH=220
+      - MAINTENANCE_MODE=True
+      - LOGIN_REQUIRED=True
+      - LOGIN_PERSISTENCE=False
+      - DEBUG=False
+      - ADMINS=('Admin', '')
+    secrets:
+      - postgres_db_pass
+      - netbox_secret_key
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.netbox-rtr.entrypoints=websecure"
+      - "traefik.http.routers.netbox-rtr.rule=Host(`netbox.$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.netbox-rtr.middlewares=chain-authentik-auth@file" 
+
+#  netbox-worker:
+#    <<: *netbox
+#    container_name: netbox-worker
+#    command:
+#    - /opt/netbox/venv/bin/python
+#    - /opt/netbox/netbox/manage.py
+#    - rqworker
+#
+#  netbox-housekeeping:
+#    <<: *netbox
+#    container_name: netbox-housekeeping
+#    command:
+#    - /opt/netbox/housekeeping.sh

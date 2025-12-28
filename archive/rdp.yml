@@ -1,0 +1,24 @@
+services:
+  # rdp
+  rdp:
+    container_name: rdp
+    image: lscr.io/linuxserver/rdesktop:latest
+    security_opt:
+      - seccomp:unconfined #optional
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    network_mode: host
+    environment:
+      - PUID=$PUID
+      - PGID=$PGID
+      - TZ=$TZ
+#      - SUBFOLDER=/ #optional
+#    volumes:
+#      - /path/to/data:/config
+#     - /var/run/docker.sock:/var/run/docker.sock #optional
+#    expose:
+#      - 3389
+#      - 3001:3001
+#    devices:
+#      - /dev/dri:/dev/dri #optional
+    shm_size: "2gb" #optional
