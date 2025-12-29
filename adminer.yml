@@ -1,5 +1,5 @@
 services:
-  # adminer phps
+  # adminer php
   adminer:
     container_name: adminer
     image: adminer:latest
