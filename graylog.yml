@@ -2,11 +2,14 @@ services:
   mongo:
     image: mongo:7.0
     container_name: graylog-mongo
-    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["monitoring", "all"]
     volumes:
       - ${APPDIR}/graylog/mongo_data:/data/db
     networks:
-      - t3_proxy
+      - graylog_net
     healthcheck:
       test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017 --quiet
       interval: 10s
@@ -19,7 +22,10 @@ services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch-oss:7.10.2
     container_name: graylog-elasticsearch
-    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["monitoring", "all"]
     environment:
       - http.host=0.0.0.0
       - transport.host=localhost
@@ -33,7 +39,7 @@ services:
     volumes:
       - ${APPDIR}/graylog/es_data:/usr/share/elasticsearch/data
     networks:
-      - t3_proxy
+      - graylog_net
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
       interval: 30s
@@ -46,16 +52,20 @@ services:
   graylog:
     image: graylog/graylog:7.0.4
     container_name: graylog
-    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["monitoring", "all"]
     depends_on:
       mongo:
         condition: service_healthy
       elasticsearch:
         condition: service_healthy
     environment:
+      - TZ=$TZ
       # Pflicht-Variablen - erweitert für Port 9330
-      - GRAYLOG_PASSWORD_SECRET=ATJsHLEdh27LNB6nRW6yrZw4FPLPCoLLWBNTg8b72mkme12345
-      - GRAYLOG_ROOT_PASSWORD_SHA2=407c90d22e422b01676d7dd98e2479c6fa0b3aa954f0bd6c38c0f6b786bfe61a
+      - GRAYLOG_PASSWORD_SECRET=$graylog_password_secret
+      - GRAYLOG_ROOT_PASSWORD_SHA2=$graylog_root_password_sha2
       - GRAYLOG_HTTP_EXTERNAL_URI=https://graylog.${DOMAINNAME_1}/
       - GRAYLOG_ELASTICSEARCH_HOSTS=http://elasticsearch:9200
       - GRAYLOG_MONGODB_URI=mongodb://mongo:27017/graylog
@@ -68,6 +78,7 @@ services:
       - ${APPDIR}/graylog/etc:/etc/graylog
     networks:
       - t3_proxy
+      - graylog_net
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=t3_proxy"
