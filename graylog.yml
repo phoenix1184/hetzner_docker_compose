@@ -71,7 +71,6 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=t3_proxy"
-      - "traefik.docker.priority=100"
       # HTTP -> HTTPS Redirect (FEHLTE!)
       - "traefik.http.routers.graylog-http.rule=Host(`graylog.${DOMAINNAME_1}`)"
       - "traefik.http.routers.graylog-http.entrypoints=web-external,web"
