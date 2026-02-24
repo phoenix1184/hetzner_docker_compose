@@ -2,7 +2,7 @@ services:
   # Authentik Server
   authenik_server:
     container_name: authentik_server
-    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.10}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.12}
     command: server
     security_opt:
       - no-new-privileges:true
@@ -69,7 +69,7 @@ services:
   # Authentik Worker
   authentik_worker:
     container_name: authentik_worker
-    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.10}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.12}
     command: worker
     user: root
     security_opt:
