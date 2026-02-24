@@ -38,3 +38,9 @@ networks:
     ipam:
       config:
         - subnet: $gotify_net_ip
+  graylog_net:
+    name: gaylog_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: $graylog_net_ip

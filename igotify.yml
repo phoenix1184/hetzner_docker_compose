@@ -6,7 +6,7 @@ services:
     restart: always
     security_opt:
       - no-new-privileges:true
-    pull_policy: always
+#    pull_policy: always
     volumes:
       - $APPDIR/gotify/igotify-notification-data:/app/data     
     environment:                 # option environment see above note
