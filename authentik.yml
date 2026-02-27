@@ -1,6 +1,6 @@
 services:
   # Authentik Server
-  authenik_server:
+  authentik_server:
     container_name: authentik_server
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.2}
     command: server
@@ -12,9 +12,11 @@ services:
       - authentik_net
       - t3_proxy
     volumes:
-      - $APPDIR/authentik/media:/media
-      - $APPDIR/authentik/templates:/templates
+      - ${APPDIR}/authentik/media:/media           # interne Media
+      - ${APPDIR}/authentik/templates:/templates
+      - ${APPDIR}/authentik/public_media:/media/public  # für frei zugängliche Assets
     environment:
+      AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
       AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgres_17
       AUTHENTIK_POSTGRESQL__USER: $postgres_DB_USER
@@ -31,13 +33,16 @@ services:
       traefik.enable: true
       # HTTP Routers
       traefik.http.routers.authentik-rtr.entrypoints: websecure
-      traefik.http.routers.authentik-rtr-external.entrypoints: websecure-external
+#      traefik.http.routers.authentik-rtr-external.entrypoints: websecure-external
 
-      traefik.http.routers.authentik-rtr.rule: Host(`auth.$DOMAINNAME_1`) || HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && PathRegexp(`/outpost.goauthentik.io/`)
-      traefik.http.routers.authentik-rtr-external.rule: Host(`auth.$DOMAINNAME_1`) || HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && PathRegexp(`/outpost.goauthentik.io/`)
+      traefik.http.routers.authentik-rtr.rule: Host(`auth.$DOMAINNAME_1`)
+#      traefik.http.routers.authentik-rtr-external.rule: Host(`auth.$DOMAINNAME_1`)
+
+#      traefik.http.routers.authentik-rtr.rule: Host(`auth.$DOMAINNAME_1`) || (HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && (PathPrefix(`/outpost.goauthentik.io/`) || PathPrefix(`/assets/`)))
+#      traefik.http.routers.authentik-rtr-external.rule: Host(`auth.$DOMAINNAME_1`) || (HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && (PathPrefix(`/outpost.goauthentik.io/`) || PathPrefix(`/assets/`)))
       
       traefik.http.routers.authentik-rtr.middlewares: chain-no-auth@file
-      traefik.http.routers.authentik-rtr-external.middlewares: chain-no-auth@file
+#      traefik.http.routers.authentik-rtr-external.middlewares: chain-no-auth@file
 
       # HTTP Services
       traefik.http.routers.authentik-rtr.service: authentik-svc
@@ -65,7 +70,6 @@ services:
       traefik.tcp.services.ldap.loadbalancer.server.port: 3389
       traefik.tcp.services.ldaps.loadbalancer.server.port: 6636
 
-
   # Authentik Worker
   authentik_worker:
     container_name: authentik_worker
@@ -81,9 +85,11 @@ services:
       - authentik_net
       - socket_proxy
     volumes:
-      - $APPDIR/authentik/media:/media
-      - $APPDIR/authentik/templates:/templates
+      - ${APPDIR}/authentik/media:/media           # interne Media
+      - ${APPDIR}/authentik/templates:/templates
+      - ${APPDIR}/authentik/public_media:/media/public  # für frei zugängliche Assets
     environment:
+      AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
       AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgres_17
       AUTHENTIK_POSTGRESQL__USER: $postgres_DB_USER

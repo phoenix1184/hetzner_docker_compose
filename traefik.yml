@@ -26,8 +26,8 @@ services:
       - --entrypoints.websecure.address=:443 #websecure
       - --entrypoints.websecure-external.address=:2096 #websecure external
 
-      - --entryPoints.mqtt.address=:1883 #mqtt
-      - --entryPoints.mqttsecure.address=:9001 #mqtt secure
+      - --entrypoints.mqtt.address=:1883 #mqtt
+      - --entrypoints.mqttsecure.address=:9001 #mqtt secure
 
       - --entrypoints.traefik.address=:8080 #dashboard
 
@@ -38,10 +38,10 @@ services:
 
       - --entrypoints.postgres.address=:5432 #postgres
 
-#      - --entryPoints.unifiinform.address=:8082 #unifiinform
-#      - --entryPoints.unifiweb.address=:8443 #unifiinform
+#      - --entrypoints.unifiinform.address=:8082 #unifiinform
+#      - --entrypoints.unifiweb.address=:8443 #unifiinform
 
-#      - --entryPoints.internal.address=:8888 #internal
+#      - --entrypoints.internal.address=:8888 #internal
 
       - --entrypoints.websecure.http.tls=true #websecure
       - --entrypoints.websecure-external.http.tls=true #websecure external
