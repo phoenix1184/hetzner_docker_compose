@@ -13,6 +13,7 @@ services:
       - t3_proxy
     volumes:
       - ${APPDIR}/authentik/media:/media           # interne Media
+#      - ${APPDIR}/authentik/data:/data           # intern data
       - ${APPDIR}/authentik/templates:/templates
       - ${APPDIR}/authentik/public_media:/media/public  # für frei zugängliche Assets
     environment:
@@ -89,6 +90,7 @@ services:
       - socket_proxy
     volumes:
       - ${APPDIR}/authentik/media:/media           # interne Media
+#      - ${APPDIR}/authentik/data:/data           # intern data
       - ${APPDIR}/authentik/templates:/templates
       - ${APPDIR}/authentik/public_media:/media/public  # für frei zugängliche Assets
     environment:

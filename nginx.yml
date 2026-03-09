@@ -1,0 +1,28 @@
+services:
+  nginx:
+    container_name: nginx
+    image: nginx:1-alpine
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["apps", "all"]
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID 
+    networks:
+      - t3_proxy
+#    ports:
+#      - "8989:80"
+    volumes:
+      - ${APPDIR}/nginx/html:/usr/share/nginx/html:ro
+    labels:
+      - "traefik.enable=true"
+      # HTTP Routers
+      - "traefik.http.routers.nginx-rtr.entrypoints=websecure-external,websecure"
+      - "traefik.http.routers.nginx-rtr.rule=Host(`$DOMAINNAME_1`)"
+      # Middlewares
+      - "traefik.http.routers.nginx-rtr.middlewares=chain-no-auth@file"
+      # HTTP Services
+      - "traefik.http.routers.nginx-rtr.service=nginx-svc"
+      - "traefik.http.services.nginx-svc.loadbalancer.server.port=80"

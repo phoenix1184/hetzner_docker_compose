@@ -1,63 +1,30 @@
 services:
-#  # HAOS DB
-#  haos_db_16:
-#    container_name: haos_db_16
-#    image: postgres:16-alpine
-#    security_opt:
-#      - no-new-privileges:true
-#    restart: $RESTARTPOL
-#    profiles: ["home", "all"]
-##    command: [ "python", "-m", "homeassistant", "--config", "/config", "--log-rotate-days", '3' ]
-#    networks:
-#      - t3_proxy
-#    volumes:
-#      - $APPDIR/haos/postgres_16/data:/var/lib/postgresql/data 
-#      - $APPDIR/haos/postgres_16/etc/postgresql:/etc/postgresql
-#      - $APPDIR/haos/postgres_16/var/log/postgresql:/var/log/postgresql
-#      - /etc/localtime:/etc/localtime:ro
-#    environment:
-#      POSTGRES_USER: haosus
-#      POSTGRES_PASSWORD: FRPxh8xYRQrXdmrYLdW6HDuXdA49GaZ7GQ3RmWHq7z7BsPetosrA4DegBnjxXdxWQ
-#      POSTGRES_DB: haos
-#    secrets:
-#      - haos_db_pass
-#    healthcheck:
-#      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
-#      start_period: 20s
-#      interval: 30s
-#      retries: 5
-#      timeout: 5s
-  
-  # HAOS     
   haos:
     image: lscr.io/linuxserver/homeassistant:latest
     container_name: haos
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["home", "all"]
+
+    # Host-Netzwerk für Discovery, mDNS usw.
     network_mode: host
+
     extra_hosts:
-      - mqtt.myiot.onl:10.100.0.3
+      - "mqtt.myiot.onl:10.100.0.3"
+
     environment:
-      - PUID=$PUID
-      - PGID=$PGID
+      - PUID=${PUID}
+      - PGID=${PGID}
+
+    volumes:
+      - ${APPDIR}/haos/config:/config
+      - ${APPDIR}/haos/media:/media
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-    volumes:
-      - $APPDIR/haos/config:/config
-      - $APPDIR/haos/media:/media
-      - $APPDIR/haos/postgres_16:/var/lib/postgresql/data
-#    devices:
-#      - /dev/ttyUSB0
-#      - /dev/ttyUSB1
-#      - /dev/ttyACM0
-#    labels:
-#      - "traefik.enable=true"
-#      # HTTP Routers
-#      - "traefik.http.routers.haos-rtr.entrypoints=websecure-external"
-#      - "traefik.http.routers.haos-rtr.rule=Host(`haos.$DOMAINNAME_1`)"
-#      # Middlewares
-#      - "traefik.http.routers.haos-rtr.middlewares=chain-no-auth@file"
-#    depends_on:
-#      - haos_db_16
+
+    # devices nur aktivieren, wenn du sie wirklich nutzt
+    # devices:
+    #   - /dev/ttyUSB0
+    #   - /dev/ttyUSB1
+    #   - /dev/ttyACM0
