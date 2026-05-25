@@ -1,7 +1,7 @@
 services:
   # dashboard homepage
   dashboard:
-    container_name: dashboard  
+    container_name: dashboard
     image: ghcr.io/gethomepage/homepage:latest
     security_opt:
       - no-new-privileges:true

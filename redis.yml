@@ -1,24 +1,12 @@
 services:
-  # redis
   redis:
     container_name: redis
-    image: "redis:7-alpine"
+    image: redis:alpine
     security_opt:
       - no-new-privileges:true
     restart: $RESTARTPOL
-    profiles: ["apps", "all"]
-    environment:
-      - TZ=$TZ
-      - PUID=$PUID
-      - PGID=$PGID 
+    profiles: ["databases", "all"]
     networks:
       - t3_proxy
-    command: redis-server --save "" --appendonly "no"
-    volumes:
-      - $APPDIR/redis:/data
-#    cap_drop:
-#      - ALL
-#    cap_add:
-#      - SETGID
-#      - SETUID
-#      - DAC_OVERRIDE
+    ports:
+      - "6379:6379"

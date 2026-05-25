@@ -9,15 +9,15 @@ services:
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
+    volumes:
+      - $APPDIR/sterling/trainingData:/usr/share/tesseract-ocr/4.00/tessdata:rw #Required for extra OCR languages
+      - $APPDIR/sterling/extraConfigs:/configs:rw
+      - $APPDIR/sterling/customFiles:/customFiles/
     environment:
       - TZ=$TZ
       - DOCKER_ENABLE_SECURITY=false
       - UI_APPNAME=myiotPDF
       - UI_APPNAMENAVBAR=myiot PDF
-    volumes:
-      - $APPDIR/sterling/trainingData:/usr/share/tesseract-ocr/4.00/tessdata:rw #Required for extra OCR languages
-      - $APPDIR/sterling/extraConfigs:/configs:rw
-      - $APPDIR/sterling/customFiles:/customFiles/
     labels:
       - "traefik.enable=true"
       # HTTP Routers

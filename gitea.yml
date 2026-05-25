@@ -1,5 +1,5 @@
 services:
-  #gitea
+  # gitea
   gitea:
     container_name: gitea
     image: gitea/gitea:latest

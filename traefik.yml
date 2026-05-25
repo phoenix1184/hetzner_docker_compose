@@ -3,16 +3,6 @@ services:
   traefik:
     container_name: traefik
     image: traefik:3
-    security_opt:
-      - no-new-privileges:true
-    restart: $RESTARTPOL
-    profiles: ["core", "all"]
-    networks:
-      t3_proxy:
-        ipv4_address: 192.168.110.254
-      socket_proxy:
-    extra_hosts:
-      - host.docker.internal:host-gateway
     command: # CLI arguments
       - --global.checkNewVersion=true
       - --global.sendAnonymousUsage=false
@@ -102,6 +92,16 @@ services:
       - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.provider=cloudflare
       - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.resolvers=ajay.ns.cloudflare.com:53,audrey.ns.cloudflare.com:53
       - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.delayBeforeCheck=90 # To delay DNS check and reduce LE hitrate
+    security_opt:
+      - no-new-privileges:true
+    restart: $RESTARTPOL
+    profiles: ["core", "all"]
+    networks:
+      t3_proxy:
+        ipv4_address: 192.168.110.254
+      socket_proxy:
+    extra_hosts:
+      - host.docker.internal:host-gateway
     ports:
       - target: 80 #http
         published: 80

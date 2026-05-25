@@ -9,10 +9,9 @@ services:
     profiles: ["home", "all"]
     networks:
       - t3_proxy
+    ports: []
     expose:
       - 8099
-#    ports:
-#      - 8099:8099
     extra_hosts:
       - mqtt.myiot.onl:10.100.0.3
     volumes:
@@ -21,9 +20,6 @@ services:
     environment:
       - TZ=$TZ
       - Z2M_WATCHDOG=5,15,30,60,90,120
-#    devices:
-#      # Make sure this matched your adapter location
-#      - /dev/serial/by-id/usb-Texas_Instruments_TI_CC2531_USB_CDC___0X00124B0018ED3DDF-if00:/dev/ttyACM0
     labels:
       - "traefik.enable=true"
       # HTTP Routers

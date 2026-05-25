@@ -2,7 +2,7 @@ services:
   # Authentik Server
   authentik_server:
     container_name: authentik_server
-    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.2}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.5}
     command: server
     security_opt:
       - no-new-privileges:true
@@ -12,10 +12,9 @@ services:
       - authentik_net
       - t3_proxy
     volumes:
-      - ${APPDIR}/authentik/media:/media           # interne Media
-#      - ${APPDIR}/authentik/data:/data           # intern data
+      - ${APPDIR}/authentik/media:/media # interne Media
       - ${APPDIR}/authentik/templates:/templates
-      - ${APPDIR}/authentik/public_media:/media/public  # für frei zugängliche Assets
+      - ${APPDIR}/authentik/public_media:/media/public # für frei zugängliche Assets
     environment:
       AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
       AUTHENTIK_REDIS__HOST: redis
@@ -32,52 +31,23 @@ services:
       - authentik_secret_key
     labels:
       traefik.enable: true
+
       # HTTP Routers
-      traefik.http.routers.authentik-rtr.entrypoints: websecure
-#      traefik.http.routers.authentik-rtr-external.entrypoints: websecure-external
-
-#      traefik.http.routers.authentik-rtr.rule: Host(`auth.$DOMAINNAME_1`)
-#      traefik.http.routers.authentik-rtr-external.rule: Host(`auth.$DOMAINNAME_1`)
-
-#      traefik.http.routers.authentik-rtr.rule: Host(`auth.$DOMAINNAME_1`) || (HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && (PathPrefix(`/outpost.goauthentik.io/`) || PathPrefix(`/assets/`)))
-#      traefik.http.routers.authentik-rtr-external.rule: Host(`auth.$DOMAINNAME_1`) || (HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && (PathPrefix(`/outpost.goauthentik.io/`) || PathPrefix(`/assets/`)))
-
-      traefik.http.routers.authentik-rtr.rule: Host(`auth.$DOMAINNAME_1`) || HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && PathRegexp(`/outpost.goauthentik.io/`)
-      traefik.http.routers.authentik-rtr-external.rule: Host(`auth.$DOMAINNAME_1`) || HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) && PathRegexp(`/outpost.goauthentik.io/`)
-
+      traefik.http.routers.authentik-rtr.entrypoints: websecure-external,websecure
+      traefik.http.routers.authentik-rtr.rule: >
+        Host(`auth.$DOMAINNAME_1`) ||
+        (HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) &&
+        PathPrefix(`/outpost.goauthentik.io/`))
       traefik.http.routers.authentik-rtr.middlewares: chain-no-auth@file
-#      traefik.http.routers.authentik-rtr-external.middlewares: chain-no-auth@file
 
       # HTTP Services
       traefik.http.routers.authentik-rtr.service: authentik-svc
       traefik.http.services.authentik-svc.loadbalancer.server.port: 9000
 
-      # TCP Routers
-      traefik.tcp.routers.tcpr_ldap.entrypoints: ldap
-      traefik.tcp.routers.tcpr_ldaps.entrypoints: ldaps
-
-      traefik.tcp.routers.tcpr_ldap.rule: HostSNI(`ldap.$DOMAINNAME_1`)
-      traefik.tcp.routers.tcpr_ldaps.rule: HostSNI(`ldaps.$DOMAINNAME_1`)
-
-      traefik.tcp.routers.tcpr_ldap.tls: true
-      traefik.tcp.routers.tcpr_ldaps.tls: true
-
-      traefik.tcp.routers.tcpr_ldap.tls.options: tls-opts@file
-      traefik.tcp.routers.tcpr_ldaps.tls.options: tls-opts@file
-
-      traefik.tcp.routers.tcpr_ldap.tls.certresolver: dns-cloudflare
-      traefik.tcp.routers.tcpr_ldaps.tls.certresolver: dns-cloudflare
-
-      # TCP Services
-      traefik.tcp.routers.tcpr_ldap.service: ldap
-      traefik.tcp.routers.tcpr_ldaps.service: ldaps
-      traefik.tcp.services.ldap.loadbalancer.server.port: 3389
-      traefik.tcp.services.ldaps.loadbalancer.server.port: 6636
-
   # Authentik Worker
   authentik_worker:
     container_name: authentik_worker
-    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.2}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.5}
     command: worker
     user: root
     security_opt:
@@ -89,10 +59,9 @@ services:
       - authentik_net
       - socket_proxy
     volumes:
-      - ${APPDIR}/authentik/media:/media           # interne Media
-#      - ${APPDIR}/authentik/data:/data           # intern data
+      - ${APPDIR}/authentik/media:/media # interne Media
       - ${APPDIR}/authentik/templates:/templates
-      - ${APPDIR}/authentik/public_media:/media/public  # für frei zugängliche Assets
+      - ${APPDIR}/authentik/public_media:/media/public # für frei zugängliche Assets
     environment:
       AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
       AUTHENTIK_REDIS__HOST: redis
@@ -105,31 +74,23 @@ services:
       AUTHENTIK_OUTPOSTS__DISCOVER: true
       DOCKER_HOST: http://socket-proxy:2375
     env_file:
-      - $APPDIR/authentik/.container-vars.env 
+      - $APPDIR/authentik/.container-vars.env
     secrets:
       - postgres_db_pass
       - authentik_secret_key
 
-#  ldap:
-#    image: ghcr.io/goauthentik/ldap:${AUTHENTIK_VERSION:-2025.8}
-#    networks:
-#      - traefik_proxy
-#    environment:
-#        AUTHENTIK_HOST: https://${AUTHENTIK_SUBDOMAIN}.${DOMAIN_NAME}
-#        AUTHENTIK_INSECURE: false
-#        AUTHENTIK_TOKEN: ${AUTHENTIK_LDAP_TOKEN}
-#        #AUTHENTIK_LISTEN__LDAP: "0.0.0.0:389"
-#        #AUTHENTIK_LISTEN__LDAPS: "0.0.0.0:636"
-#    env_file:
-#        ./.env
-#    labels:
-#      - "io.goauthentik.outpost-uuid=219aeada-d950-4ac3-88a2-aaa56ad4d556"
-#      - "traefik.enable=true"
-#      - "traefik.tcp.routers.ak-outpost-ldap.rule=HostSNI(`*`)"
-#      - "traefik.tcp.routers.ak-outpost-ldap.entrypoints=ldaps"
-#      # - "traefik.tcp.services.ak-outpost-ldap.loadbalancer.healthcheck.path=/outpost.goauthentik.io/ping"
-#      # - "traefik.tcp.services.ak-outpost-ldap.loadbalancer.healthcheck.port=9300"
-#      - "traefik.tcp.services.ak-outpost-ldap.loadbalancer.server.port=3389"
-#      - "traefik.tcp.routers.ak-outpost-ldap.tls.certResolver=wildcardresolver"
-#      - "traefik.tcp.routers.ak-outpost-ldap.tls=true"
-#      # - "traefik.tcp.routers.ak-outpost-ldap.tls.passthrough=false"
+  # authentik_ldap:
+  #   container_name: authentik_ldap
+  #   image: ghcr.io/goauthentik/ldap:${AUTHENTIK_TAG:-2026.5}
+  #   restart: $RESTARTPOL
+  #   security_opt:
+  #     - no-new-privileges:true
+  #   networks:
+  #     - authentik_net
+  #   ports:
+  #     - "389:3389"
+  #     - "636:6636"
+  #   environment:
+  #     AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
+  #     AUTHENTIK_INSECURE: "false"
+  #     AUTHENTIK_TOKEN: ${authentik_LDAP_TOKEN}

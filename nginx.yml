@@ -6,14 +6,12 @@ services:
       - no-new-privileges:true
     restart: $RESTARTPOL
     profiles: ["apps", "all"]
+    networks:
+      - t3_proxy
     environment:
       - TZ=$TZ
       - PUID=$PUID
       - PGID=$PGID 
-    networks:
-      - t3_proxy
-#    ports:
-#      - "8989:80"
     volumes:
       - ${APPDIR}/nginx/html:/usr/share/nginx/html:ro
     labels:

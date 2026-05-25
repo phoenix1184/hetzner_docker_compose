@@ -8,8 +8,8 @@ services:
     restart: $RESTARTPOL
     profiles: ["apps", "all"]
     networks:
-#      - wiki_net
-      - t3_proxy    
+      # - wiki_net
+      - t3_proxy
     volumes:
       - $APPDIR/wikijs/config:/config
       - $APPDIR/wikijs/data:/data

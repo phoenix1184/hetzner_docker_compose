@@ -1,19 +1,4 @@
 services:
-#  #netbox redis
-#  netbox_redis:
-#    container_name: netbox_redis
-#    image: redis:7-alpine
-#    command: redis-server
-#    security_opt:
-#      - no-new-privileges:true
-#    restart: $RESTARTPOL
-#    profiles: ["maintenance", "all"]
-#    networks:
-#      - netbox_net
-#    user: 1000:999
-#    volumes:
-#      - $APPDIR/netbox/redis_data:/data
-
   #netbox
   netbox: &netbox
     container_name: netbox
@@ -73,18 +58,4 @@ services:
       - "traefik.http.routers.netbox-rtr.entrypoints=websecure"
       - "traefik.http.routers.netbox-rtr.rule=Host(`netbox.$DOMAINNAME_1`)"
       # Middlewares
-      - "traefik.http.routers.netbox-rtr.middlewares=chain-authentik-auth@file" 
-
-#  netbox-worker:
-#    <<: *netbox
-#    container_name: netbox-worker
-#    command:
-#    - /opt/netbox/venv/bin/python
-#    - /opt/netbox/netbox/manage.py
-#    - rqworker
-#
-#  netbox-housekeeping:
-#    <<: *netbox
-#    container_name: netbox-housekeeping
-#    command:
-#    - /opt/netbox/housekeeping.sh
+      - "traefik.http.routers.netbox-rtr.middlewares=chain-authentik-auth@file"
