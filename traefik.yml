@@ -1,92 +1,84 @@
 services:
-  # Traefik 3 - Reverse Proxy
   traefik:
     container_name: traefik
     image: traefik:3
-    command: # CLI arguments
+    command:
       - --global.checkNewVersion=true
       - --global.sendAnonymousUsage=false
 
-      - --entrypoints.websecure.http3
-      - --entrypoints.websecure-external.http3
-
+      # EntryPoints
       - --entrypoints.web.address=:80 #http
       - --entrypoints.web-external.address=:2086 #http external
-
       - --entrypoints.websecure.address=:443 #websecure
       - --entrypoints.websecure-external.address=:2096 #websecure external
-
       - --entrypoints.mqtt.address=:1883 #mqtt
       - --entrypoints.mqttsecure.address=:9001 #mqtt secure
-
       - --entrypoints.traefik.address=:8080 #dashboard
-
-      - --entrypoints.rdp.address=:3390 #RDP
-
       - --entrypoints.ldap.address=:3389 #ldap
-      - --entrypoints.ldaps.address=:6636 #ldaps     
-
+      - --entrypoints.ldaps.address=:6636 #ldaps  
       - --entrypoints.postgres.address=:5432 #postgres
 
-#      - --entrypoints.unifiinform.address=:8082 #unifiinform
-#      - --entrypoints.unifiweb.address=:8443 #unifiinform
+      # HTTP/3
+      - --entrypoints.websecure.http3=true
+      - --entrypoints.websecure-external.http3=true
 
-#      - --entrypoints.internal.address=:8888 #internal
-
+      # TLS on secure HTTP entrypoints
       - --entrypoints.websecure.http.tls=true #websecure
       - --entrypoints.websecure-external.http.tls=true #websecure external
-
       - --entrypoints.websecure.http.tls.options=tls-opts@file #websecure
       - --entrypoints.websecure-external.http.tls.options=tls-opts@file #websecure external
-
-      - --entrypoints.web.http.redirections.entrypoint.to=websecure #websecure
-      - --entrypoints.web-external.http.redirections.entrypoint.to=websecure-external #websecure external
-
-      - --entrypoints.web.http.redirections.entrypoint.scheme=https #websecure
-      - --entrypoints.web-external.http.redirections.entrypoint.scheme=https #websecure external
-
-      - --entrypoints.web.http.redirections.entrypoint.permanent=true #websecure
-      - --entrypoints.web-external.http.redirections.entrypoint.permanent=true #websecure external
-
-      - --entrypoints.websecure.forwardedHeaders.trustedIPs=$LOCAL_IPS #websecure
-      - --entrypoints.websecure-external.forwardedHeaders.trustedIPs=$CLOUDFLARE_IPS,$LOCAL_IPS #websecure external
-
       - --entrypoints.websecure.http.tls.certresolver=dns-cloudflare #websecure
       - --entrypoints.websecure-external.http.tls.certresolver=dns-cloudflare #websecure external
 
-      - --entrypoints.websecure.http.tls.domains[0].main=$DOMAINNAME_1 #websecure
-      - --entrypoints.websecure-external.http.tls.domains[0].main=$DOMAINNAME_1 #websecure external
-
-      - --entrypoints.websecure.http.tls.domains[0].sans=*.$DOMAINNAME_1 #websecure
-      - --entrypoints.websecure-external.http.tls.domains[0].sans=*.$DOMAINNAME_1 #websecure external
+      # Wildcard cert domain
+      - --entrypoints.websecure.http.tls.domains[0].main=${DOMAINNAME_1} #websecure
+      - --entrypoints.websecure.http.tls.domains[0].sans=*.${DOMAINNAME_1} #websecure external
+      - --entrypoints.websecure-external.http.tls.domains[0].main=${DOMAINNAME_1} #websecure
+      - --entrypoints.websecure-external.http.tls.domains[0].sans=*.${DOMAINNAME_1} #websecure external
 
       # - --entrypoints.websecure.http.tls.domains[1].main=$DOMAINNAME_2 # Pulls main cert for second domain
       # - --entrypoints.websecure.http.tls.domains[1].sans=*.$DOMAINNAME_2 # Pulls wildcard cert for second domain
 
+      # Redirect HTTP -> HTTPS
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure #websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https #websecure
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true #websecure
+      - --entrypoints.web-external.http.redirections.entrypoint.to=websecure-external #websecure external
+      - --entrypoints.web-external.http.redirections.entrypoint.scheme=https #websecure external
+      - --entrypoints.web-external.http.redirections.entrypoint.permanent=true #websecure external
+
+      # Trust forwarded headers only from known sources
+      - --entrypoints.websecure.forwardedHeaders.trustedIPs=${LOCAL_IPS} #websecure
+      - --entrypoints.websecure-external.forwardedHeaders.trustedIPs=${CLOUDFLARE_IPS},${LOCAL_IPS} #websecure external
+
+      # API / dashboard
       - --api=true
       - --api.dashboard=true
       - --api.insecure=false
-      - --serversTransport.insecureSkipVerify=true
 
+      # IMPORTANT: do NOT disable backend TLS verification globally
+      # If a specific upstream needs self-signed TLS, define a named serversTransport in /rules and attach it only there.
+      #- --serversTransport.insecureSkipVerify=true
+
+      # Logging
       - --log=true
       - --log.filePath=/logs/traefik.log
       - --log.level=WARN # (Default: error) DEBUG, INFO, WARN, ERROR, FATAL, PANIC
-
       - --accessLog=true
       - --accessLog.filePath=/logs/access.log
       - --accessLog.bufferingSize=100 # Configuring a buffer of 100 lines
       - --accessLog.filters.statusCodes=204-299,400-499,500-599
 
+      # Providers
       - --providers.docker=true
       - --providers.docker.endpoint=tcp://socket-proxy:2375
       - --providers.docker.exposedByDefault=false
       - --providers.docker.network=t3_proxy
-
-      - --providers.file.directory=/rules 
+      - --providers.file.directory=/rules
       - --providers.file.watch=true
- 
       # - --providers.swarm.endpoint=tcp://127.0.0.1:2377 # Traefik v3 Swarm
 
+      # ACME DNS challenge
       # - --certificatesResolvers.dns-cloudflare.acme.caServer=https://acme-staging-v02.api.letsencrypt.org/directory # LetsEncrypt Staging Server - uncomment when testing
       - --certificatesResolvers.dns-cloudflare.acme.storage=/acme.json
       - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.provider=cloudflare
@@ -94,7 +86,11 @@ services:
       - --certificatesResolvers.dns-cloudflare.acme.dnsChallenge.delayBeforeCheck=90 # To delay DNS check and reduce LE hitrate
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    restart: ${RESTARTPOL}
+    user: "${PUID}:${PGID}"
     profiles: ["core", "all"]
     networks:
       t3_proxy:
@@ -103,6 +99,7 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:
+      # HTTP / HTTPS TCP
       - target: 80 #http
         published: 80
         protocol: tcp
@@ -119,16 +116,24 @@ services:
         published: 2096
         protocol: tcp
         mode: host
+
+#      # HTTP/3 UDP
+#      - target: 443
+#        published: 443
+#        protocol: udp
+#        mode: host
+#      - target: 2096
+#        published: 2096
+#        protocol: udp
+#        mode: host
+
+      # TCP entrypoints
       - target: 1883 #mqtt
         published: 1883
         protocol: tcp
         mode: host
       - target: 9001 #mqtt secure
         published: 9001
-        protocol: tcp
-        mode: host
-      - target: 3390 #rdp
-        published: 3390
         protocol: tcp
         mode: host
       - target: 5432 #postgres
@@ -142,18 +147,9 @@ services:
       - target: 6636 #ldaps
         published: 6636
         protocol: tcp
-        mode: host
-#      - target: 8082 #unifiinform
-#        published: 8082
-#        protocol: tcp
-#        mode: host
-#      - target: 8443 #unifiweb
-#        published: 8443
-#        protocol: tcp
-#        mode: host
-      
+        mode: host      
     volumes:
-      - $DOCKERDIR/appdata/traefik3/rules/$HOSTNAME:/rules # Dynamic File Provider directory
+      - $DOCKERDIR/appdata/traefik3/rules/$HOSTNAME:/rules:ro # Dynamic File Provider directory
       - $DOCKERDIR/appdata/traefik3/acme/acme.json:/acme.json # Certs File 
       - $DOCKERDIR/logs/$HOSTNAME/traefik:/logs # Traefik logs
     environment:

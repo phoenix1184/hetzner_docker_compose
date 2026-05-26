@@ -1,11 +1,16 @@
 services:
-  # Authentik Server
   authentik_server:
     container_name: authentik_server
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.5}
     command: server
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
     restart: $RESTARTPOL
     profiles: ["core", "all"]
     networks:
@@ -13,7 +18,7 @@ services:
       - t3_proxy
     volumes:
       - ${APPDIR}/authentik/media:/media # interne Media
-      - ${APPDIR}/authentik/templates:/templates
+      - ${APPDIR}/authentik/templates:/templates:ro
       - ${APPDIR}/authentik/public_media:/media/public # für frei zugängliche Assets
     environment:
       AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
@@ -24,11 +29,16 @@ services:
       AUTHENTIK_POSTGRESQL__NAME: $authentik_DB_NAME
       AUTHENTIK_SECRET_KEY: file:///run/secrets/authentik_secret_key
       AUTHENTIK_LOG_LEVEL: warning
+      PUID: $PUID
+      PGID: $PGID
     env_file:
       - $APPDIR/authentik/.container-vars.env
     secrets:
       - postgres_db_pass
       - authentik_secret_key
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
     labels:
       traefik.enable: true
 
@@ -49,7 +59,7 @@ services:
     container_name: authentik_worker
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.5}
     command: worker
-    user: root
+#    user: root
     security_opt:
       - no-new-privileges:true
     restart: $RESTARTPOL
@@ -60,7 +70,7 @@ services:
       - socket_proxy
     volumes:
       - ${APPDIR}/authentik/media:/media # interne Media
-      - ${APPDIR}/authentik/templates:/templates
+      - ${APPDIR}/authentik/templates:/templates:ro
       - ${APPDIR}/authentik/public_media:/media/public # für frei zugängliche Assets
     environment:
       AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
@@ -78,6 +88,9 @@ services:
     secrets:
       - postgres_db_pass
       - authentik_secret_key
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
 
   # authentik_ldap:
   #   container_name: authentik_ldap

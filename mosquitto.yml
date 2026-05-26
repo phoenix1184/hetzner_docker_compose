@@ -1,11 +1,16 @@
 services:
-  # Mosquitto
   mosquitto:
     container_name: mosquitto
     image: eclipse-mosquitto
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     restart: $RESTARTPOL
+    user: "$PUID:$PGID"
     profiles: ["home", "all"]
     networks:
       - t3_proxy
@@ -13,12 +18,15 @@ services:
       - 1883
       - 9001
     volumes:
-      - $APPDIR/mosquitto/config:/mosquitto/config
+      - $APPDIR/mosquitto/config:/mosquitto/config:ro
       - $APPDIR/mosquitto/data:/mosquitto/data
-      - $APPDIR/mosquitto:/etc/mosquitto
+#      - $APPDIR/mosquitto:/etc/mosquitto
       - $DOCKERDIR/logs/hetzner/mosquitto:/mosquitto/log
     environment:     
       - TZ=$TZ
+    mem_limit: 128m
+    cpus: 0.50
+    pids_limit: 128
     labels:
       - "traefik.enable=true"
 

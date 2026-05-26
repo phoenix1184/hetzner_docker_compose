@@ -1,5 +1,4 @@
 services:
-  # Portainer
   portainer:
     container_name: portainer
     image: portainer/portainer-ee:latest # Use portainer-ee if you have a Business Edition license key
@@ -11,14 +10,17 @@ services:
     networks:
       - t3_proxy
       - socket_proxy
-    ports:
-      - "9005:9000"
+#    ports:
+#      - "9005:9000"
     environment:
       - TZ=$TZ    
     volumes:
       - $APPDIR/portainer/data:/data # Change to local directory if you want to save/transfer config locally
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
     labels:
       - "traefik.enable=true"
       # HTTP Routers

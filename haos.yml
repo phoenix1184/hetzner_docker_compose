@@ -6,25 +6,19 @@ services:
       - no-new-privileges:true
     restart: ${RESTARTPOL}
     profiles: ["home", "all"]
-
     # Host-Netzwerk für Discovery, mDNS usw.
     network_mode: host
-
-    extra_hosts:
-      - "mqtt.myiot.onl:10.100.0.3"
-
+#    extra_hosts:
+#      - "mqtt.myiot.onl:10.100.0.3"
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
-
+      - TZ=${TZ}
     volumes:
       - ${APPDIR}/haos/config:/config
       - ${APPDIR}/haos/media:/media
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
-
-    # devices nur aktivieren, wenn du sie wirklich nutzt
-    # devices:
-    #   - /dev/ttyUSB0
-    #   - /dev/ttyUSB1
-    #   - /dev/ttyACM0
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 512

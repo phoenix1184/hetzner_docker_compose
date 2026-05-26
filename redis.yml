@@ -8,5 +8,16 @@ services:
     profiles: ["databases", "all"]
     networks:
       - t3_proxy
+    volumes:
+      - $APPDIR/redis/data:/data
+    environment:
+      - TZ=$TZ
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    command: >
+      redis-server
+      --appendonly yes
+      --save 60 1000
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 128

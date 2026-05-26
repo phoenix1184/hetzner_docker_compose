@@ -1,6 +1,5 @@
 services:
-  #netbox
-  netbox: &netbox
+  netbox:
     container_name: netbox
     image: lscr.io/linuxserver/netbox:latest
     security_opt:
@@ -15,7 +14,7 @@ services:
       - TZ=$TZ
       - PUID=$PUID
       - PGID=$PGID 
-      - ALLOWED_HOST=netbox.myiot.onl
+      - ALLOWED_HOST=netbox.$DOMAINNAME_1 localhost 127.0.0.1 ::1
       - FILE__SECRET_KEY=/run/secrets/netbox_secret_key
       - SKIP_SUPERUSER=true
       - DB_USER=$postgres_DB_USER
@@ -52,6 +51,9 @@ services:
     secrets:
       - postgres_db_pass
       - netbox_secret_key
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
     labels:
       - "traefik.enable=true"
       # HTTP Routers

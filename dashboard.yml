@@ -5,6 +5,14 @@ services:
     image: ghcr.io/gethomepage/homepage:latest
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+    read_only: true
+    tmpfs:
+      - /tmp
     restart: $RESTARTPOL
     profiles: ["apps", "all"]
     networks:
@@ -16,6 +24,11 @@ services:
       - TZ=$TZ
       - DOCKER_HOST=tcp://socket-proxy:2375
       - HOMEPAGE_ALLOWED_HOSTS=dashboard.myiot.onl
+      - PUID=$PUID
+      - PGID=$PGID
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
     labels:
       - "traefik.enable=true"
       # HTTP Routers

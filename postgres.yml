@@ -1,5 +1,4 @@
 services:
-  # Postgres Server
   postgres_17:
     container_name: postgres_17
     image: postgres:17-alpine
@@ -21,30 +20,14 @@ services:
       - $APPDIR/postgres_17:/var/lib/postgresql/data
       - /etc/localtime:/etc/localtime:ro
     environment:
+      - TZ=$TZ
       - POSTGRES_USER=$postgres_DB_USER
       - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_db_pass
     secrets:
       - postgres_db_pass
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -d postgres" ]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d postgres || exit 1"]
       interval: 30s
-      timeout: 10s
+      timeout: 5s
       retries: 5
-    labels:
-      - "traefik.enable=true"
-
-      - "traefik.docker.network=t3_proxy"
-
-      - "traefik.tcp.services.postgres.loadbalancer.server.port=5432"
-
-      - "traefik.tcp.routers.tcpr_postgres.entrypoints=postgres"
-
-      - "traefik.tcp.routers.tcpr_postgres.rule=HostSNI(`postgres.$DOMAINNAME_1`)"
-
-      - "traefik.tcp.routers.tcpr_postgres.service=postgres"
-
-      - "traefik.tcp.routers.tcpr_postgres.tls=true"
-
-      - "traefik.tcp.routers.tcpr_postgres.tls.options=tls-opts@file"
-
-      - "traefik.tcp.routers.tcpr_postgres.tls.certresolver=dns-cloudflare"
+      start_period: 20s

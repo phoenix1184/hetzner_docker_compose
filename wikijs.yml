@@ -1,20 +1,23 @@
 services:
-  # wikijs
   wiki:
     container_name: wikijs
     image: ghcr.io/requarks/wiki
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     restart: $RESTARTPOL
+    user: "$PUID:$PGID"
     profiles: ["apps", "all"]
     networks:
       # - wiki_net
       - t3_proxy
     volumes:
-      - $APPDIR/wikijs/config:/config
-      - $APPDIR/wikijs/data:/data
+      - $APPDIR/wikijs/config:/config:ro
+      - $APPDIR/wikijs/data:/data:rw
       - $APPDIR/wikijs/data/content:/wiki/data/content
     environment:
+      TZ: $TZ
       DB_TYPE: postgres
       DB_HOST: postgres_17
       DB_PORT: 5432
@@ -23,6 +26,9 @@ services:
       DB_NAME: $wiki_DB_NAME
     secrets:
       - postgres_db_pass
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
     labels:
       - "traefik.enable=true"
       # HTTP Routers
@@ -33,3 +39,5 @@ services:
       # HTTP Services
       - "traefik.http.routers.wikijs-rtr.service=wikijs-svc"
       - "traefik.http.services.wikijs-svc.loadbalancer.server.port=3000"
+    depends_on:
+      - postgres_17

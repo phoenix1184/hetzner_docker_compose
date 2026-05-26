@@ -1,16 +1,29 @@
 services:
-  # adminer php
   adminer:
     container_name: adminer
     image: adminer:latest
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     restart: $RESTARTPOL
     profiles: ["databases", "all"]
     networks:
       - t3_proxy
     environment:
       - TZ=$TZ
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
+    pids_limit: 128
     labels:
       - "traefik.enable=true"
       # HTTP Routers

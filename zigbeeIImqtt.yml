@@ -1,24 +1,26 @@
 services:
-  # ZIGBEE 2 MQTT
   zigbee2mqtt:
     container_name: zigbee2mqtt
     image: koenkk/zigbee2mqtt
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    cap_drop:
+      - ALL
+    restart: ${RESTARTPOL}
+    user: "${PUID}:${PGID}"
     profiles: ["home", "all"]
     networks:
       - t3_proxy
-    ports: []
+#    ports: []
     expose:
-      - 8099
+      - "8099"
     extra_hosts:
-      - mqtt.myiot.onl:10.100.0.3
+      - "mqtt.myiot.onl:10.100.0.3"
     volumes:
-      - $APPDIR/z2m/data:/app/data
+      - ${APPDIR}/z2m/data:/app/data
       - /run/udev:/run/udev:ro
     environment:
-      - TZ=$TZ
+      - TZ=${TZ}
       - Z2M_WATCHDOG=5,15,30,60,90,120
     labels:
       - "traefik.enable=true"
@@ -33,7 +35,7 @@ services:
     depends_on:
       - mosquitto
     healthcheck:
-      test: "wget --no-verbose --tries=3 --header 'Host: zigbee.myiot.onl' --spider http://localhost:8099 || exit 1"
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8099 || exit 1"]
       start_period: 20s
       interval: 30s
       retries: 5

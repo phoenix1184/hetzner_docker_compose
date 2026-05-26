@@ -1,10 +1,14 @@
 services:
-  # gitea
   gitea:
     container_name: gitea
     image: gitea/gitea:latest
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID      
     restart: $RESTARTPOL
     profiles: ["maintenance", "all"]
     networks:
@@ -14,8 +18,8 @@ services:
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     environment:
-      - USER_UID=1000
-      - USER_GID=999
+      - USER_UID=$PUID
+      - USER_GID=$PGID
       - GITEA__database__DB_TYPE=postgres
       - GITEA__database__HOST=postgres_17:5432
       - GITEA__database__NAME=$gitea_DB_NAME
@@ -24,6 +28,9 @@ services:
       - TZ=$TZ
     secrets:
       - postgres_db_pass
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
     labels:
       - "traefik.enable=true"
       # HTTP Routers

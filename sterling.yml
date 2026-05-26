@@ -1,10 +1,11 @@
 services:
-  # sterling pdf
   stirling-pdf:
     container_name: sterling
     image: frooodle/s-pdf:latest
     security_opt:
       - no-new-privileges:true
+    tmpfs:
+      - /tmp
     restart: $RESTARTPOL
     profiles: ["apps", "all"]
     networks:
@@ -12,12 +13,18 @@ services:
     volumes:
       - $APPDIR/sterling/trainingData:/usr/share/tesseract-ocr/4.00/tessdata:rw #Required for extra OCR languages
       - $APPDIR/sterling/extraConfigs:/configs:rw
-      - $APPDIR/sterling/customFiles:/customFiles/
+      - $APPDIR/sterling/customFiles:/customFiles:rw
     environment:
       - TZ=$TZ
       - DOCKER_ENABLE_SECURITY=false
+      - SECURITY_ENABLELOGIN=false      
       - UI_APPNAME=myiotPDF
       - UI_APPNAMENAVBAR=myiot PDF
+      - PUID=1000  # Replace with your host user ID
+      - PGID=999  # Replace with your host group ID
+    mem_limit: 2g
+    cpus: 1.5
+    pids_limit: 256
     labels:
       - "traefik.enable=true"
       # HTTP Routers
@@ -28,10 +35,3 @@ services:
       # HTTP Services
       - "traefik.http.routers.sterling-rtr.service=sterling-svc"
       - "traefik.http.services.sterling-svc.loadbalancer.server.port=8080"
-
-
-
-
-
-
-

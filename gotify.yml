@@ -6,12 +6,20 @@ services:
     restart: $RESTARTPOL
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     networks:
       t3_proxy: null
     environment:
       GOTIFY_REGISTRATION: "false"
     volumes:
       - $APPDIR/gotify/gotify-data:/app/data
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
     labels:
       traefik.docker.network: t3_proxy
       traefik.enable: "true"
@@ -32,13 +40,17 @@ services:
     restart: $RESTARTPOL
     security_opt:
       - no-new-privileges:true
-    pull_policy: always
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     volumes:
       - $APPDIR/gotify/igotify-data:/app/data
     environment: # option environment see above note
       GOTIFY_URLS: "http://gotify"
-      GOTIFY_CLIENT_TOKENS: "CBn.v4g7CBv8nvY"
-      SECNTFY_TOKENS: "NTFY-DEVICE-qG11q6ZhzGktdIg6PU4kz1OIrbnsycdKLlOrfyEmYkB7O2djaPnKf9"
+      GOTIFY_CLIENT_TOKENS: $gotify_client_token
+      SECNTFY_TOKENS: $secntfy_token
       ENABLE_SCALAR_UI: "true"
     labels:
       traefik.docker.network: t3_proxy
@@ -54,5 +66,8 @@ services:
       traefik.http.services.igotify.loadbalancer.server.port: "8080"
     networks:
       t3_proxy: null
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
     depends_on:
       - gotify
