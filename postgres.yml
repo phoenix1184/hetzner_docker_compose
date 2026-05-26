@@ -10,15 +10,15 @@ services:
     ]
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
-    user: "$PUID:$PGID"
+    restart: ${RESTARTPOL}
+    user: "${PUID}:${PGID}"
     profiles: ["databases", "all"]
     networks:
       - t3_proxy
     expose:
       - 5432
     volumes:
-      - $APPDIR/postgres_17:/var/lib/postgresql/data
+      - ${APPDIR}/postgres_17:/var/lib/postgresql/data
       - /etc/localtime:/etc/localtime:ro
     environment:
       - TZ=$TZ
