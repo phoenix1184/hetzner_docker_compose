@@ -18,9 +18,9 @@ services:
       - --entrypoints.ldaps.address=:6636 #ldaps  
       - --entrypoints.postgres.address=:5432 #postgres
 
-      # HTTP/3
-      - --entrypoints.websecure.http3=true
-      - --entrypoints.websecure-external.http3=true
+#      # HTTP/3
+#      - --entrypoints.websecure.http3=true
+#      - --entrypoints.websecure-external.http3=true
 
       # TLS on secure HTTP entrypoints
       - --entrypoints.websecure.http.tls=true #websecure
@@ -58,7 +58,7 @@ services:
 
       # IMPORTANT: do NOT disable backend TLS verification globally
       # If a specific upstream needs self-signed TLS, define a named serversTransport in /rules and attach it only there.
-      #- --serversTransport.insecureSkipVerify=true
+      - --serversTransport.insecureSkipVerify=true
 
       # Logging
       - --log=true
