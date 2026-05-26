@@ -11,6 +11,7 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: $RESTARTPOL
+    user: "$PUID:$PGID"
     profiles: ["databases", "all"]
     networks:
       - t3_proxy
