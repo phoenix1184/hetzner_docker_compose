@@ -5,15 +5,19 @@ services:
     image: keyfactor/ejbca-ce:latest
     security_opt:
       - no-new-privileges:true # Maximale Sicherheit bleibt aktiv
+    read_only: false
+    cap_drop:
+      - ALL                     # alle Linux-Caps entfernen
+    tmpfs:                      # flüchtige Schreibpfade im RAM
+      - /tmp
+      - /run
     restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
-      - t3_proxy
-    
+      - t3_proxy 
     # Docker Compose liest die Variablen direkt aus der RAM-Disk des Hosts
     env_file:
       - /dev/shm/ejbca/ejbca_vault.env
-
     environment:
       - TZ=${TZ}
       - DATABASE_JDBC_URL=jdbc:postgresql://postgres_17:5432/ejbca
@@ -21,16 +25,17 @@ services:
       - LOG_LEVEL_APP=INFO
       - LOG_LEVEL_SERVER=INFO
       - TLS_SETUP_ENABLED=true
-      - EJBCA_HTTPSERVER_PROXIED=false
+      - EJBCA_HTTPSERVER_PROXIED=true
       - PROXY_HTTP_Bind=0.0.0.0
       - PASSWORD_ENCRYPTION_KEY=${password_encription_key}
-
-    # Keine Entrypoint- oder Command-Verbiegungen nötig
     ports:
       - "8773:8443"
     volumes:
       - ${APPDIR}/ejbca:/opt/keyfactor/persistent
       - ${APPDIR}/ejbca/persistent:/mnt/persistent
+    pids_limit: 256             # etwas Reserve für Java
+    mem_limit: 2g               # je nach Host anpassen
+    cpus: "2.0"                 # CPU begrenzen
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.ejbca-rtr.entrypoints=websecure"
