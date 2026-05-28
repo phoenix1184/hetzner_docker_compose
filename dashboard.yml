@@ -26,9 +26,9 @@ services:
       - HOMEPAGE_ALLOWED_HOSTS=dashboard.myiot.onl
       - PUID=${PUID}
       - PGID=${PGID}
-    mem_limit: 256m
-    cpus: 0.50
-    pids_limit: 128
+    mem_limit: 500m
+    cpus: 1
+    pids_limit: 250
     labels:
       - "traefik.enable=true"
       # HTTP Routers

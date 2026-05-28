@@ -20,7 +20,7 @@ services:
       - /dev/shm/ejbca/ejbca_vault.env
     environment:
       - TZ=${TZ}
-      - DATABASE_JDBC_URL=jdbc:postgresql://postgres_17:5432/ejbca
+      - DATABASE_JDBC_URL=jdbc:postgresql://postgres_17:5432/${ejbca_DB_NAME}
       - DATABASE_USER=${postgres_DB_USER}
       - LOG_LEVEL_APP=INFO
       - LOG_LEVEL_SERVER=INFO

@@ -149,9 +149,9 @@ services:
         protocol: tcp
         mode: host      
     volumes:
-      - $DOCKERDIR/appdata/traefik3/rules/$HOSTNAME:/rules:ro # Dynamic File Provider directory
+      - $DOCKERDIR/appdata/traefik3/rules/${HOSTNAME}:/rules:ro # Dynamic File Provider directory
       - $DOCKERDIR/appdata/traefik3/acme/acme.json:/acme.json # Certs File 
-      - $DOCKERDIR/logs/$HOSTNAME/traefik:/logs # Traefik logs
+      - $DOCKERDIR/logs/${HOSTNAME}/traefik:/logs # Traefik logs
     environment:
       - TZ=${TZ}
       - CF_DNS_API_TOKEN_FILE=/run/secrets/cf_dns_api_token    

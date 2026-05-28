@@ -5,6 +5,8 @@ networks:
   t3_proxy:
     name: t3_proxy
     driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: "1450"
     ipam:
       config:
         - subnet: $t3_proxy_ip
@@ -20,12 +22,6 @@ networks:
     ipam:
       config:
         - subnet: $authentik_net_ip
-  unifi_net:
-    name: unifi_net
-    driver: bridge
-    ipam:
-      config:
-        - subnet: $unifi_net_ip
   crowdsec_net:
     name: crowdsec_net
     driver: bridge
@@ -38,9 +34,3 @@ networks:
     ipam:
       config:
         - subnet: $gotify_net_ip
-  graylog_net:
-    name: gaylog_net
-    driver: bridge
-    ipam:
-      config:
-        - subnet: $graylog_net_ip

@@ -1,0 +1,63 @@
+services:
+  crowdsec:
+    container_name: crowdsec
+    image: crowdsecurity/crowdsec:latest
+    security_opt:
+      - no-new-privileges:true
+    # Härtung: Verhindert die Eskalation von Root-Rechten über Capabilities
+    cap_drop:
+      - ALL
+    # Härtung: Macht das Root-Dateisystem des Containers schreibgeschützt
+    read_only: true
+    restart: ${RESTARTPOL}
+    profiles: ["core", "all"]
+    networks:
+      - t3_proxy
+    ports:
+      - 8383:8080
+    volumes:
+      - $DOCKERDIR/logs/hetzner/traefik:/logs/hetzner/traefik:ro
+      - /var/log:/var/log:ro
+      - ${APPDIR}/crowdsec/data:/var/lib/crowdsec/data
+      - ${APPDIR}/crowdsec/config:/etc/crowdsec  
+    tmpfs:
+      - /tmp
+      - /run
+    environment:
+      COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors crowdsecurity/iptables crowdsecurity/linux"
+      GID: ${PGID}
+      CUSTOM_HOSTNAME: $CSHOSTNAME
+      TZ: ${TZ}
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: "2"
+
+  # CrowdSec Bouncer - Traefik
+  crowdsec-bouncer-traefik:
+    container_name: crowdsec-bouncer-traefik
+    image: fbonalair/traefik-crowdsec-bouncer:latest
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    restart: ${RESTARTPOL}
+    profiles: ["core", "all"]
+    networks:
+      - t3_proxy
+    ports:
+      - 8484:8080
+    tmpfs:
+      - /tmp
+    environment:
+      - PORT=8080 
+      - GIN_MODE=release
+      - CROWDSEC_BOUNCER_API_KEY=$CROWDSEC_BOUNCER_TRAEFIK_API_KEY
+      - CROWDSEC_AGENT_HOST=crowdsec:8080 
+      - CROWDSEC_BOUNCER_LOG_LEVEL=1
+      - TZ=${TZ}
+      - CROWDSEC_MODE=stream
+      - UPDATE_FREQUENCY=10s
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: "2"
