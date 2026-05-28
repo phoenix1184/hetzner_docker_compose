@@ -9,7 +9,7 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
@@ -22,7 +22,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.nginx-rtr.entrypoints=websecure-external,websecure"
-      - "traefik.http.routers.nginx-rtr.rule=Host(`$DOMAINNAME_1`)"
+      - "traefik.http.routers.nginx-rtr.rule=Host(`${DOMAINNAME_1}`)"
       - "traefik.http.routers.nginx-rtr.middlewares=chain-no-auth@file"
       - "traefik.http.routers.nginx-rtr.service=nginx-svc"
       - "traefik.http.services.nginx-svc.loadbalancer.server.port=8080"

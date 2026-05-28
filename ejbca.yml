@@ -1,39 +1,40 @@
 services:
-  # ejbca
   ejbca:
     container_name: ejbca
-    hostname: pki.myiot.onl
+    hostname: pki.${DOMAINNAME_1}
     image: keyfactor/ejbca-ce:latest
     security_opt:
-      - no-new-privileges:true
-    restart: $RESTARTPOL
+      - no-new-privileges:true # Maximale Sicherheit bleibt aktiv
+    restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
       - t3_proxy
+    
+    # Docker Compose liest die Variablen direkt aus der RAM-Disk des Hosts
+    env_file:
+      - /dev/shm/ejbca/ejbca_vault.env
+
     environment:
-      - PUID=$PUID
-      - PGID=$PGID
-      - TZ=$TZ
+      - TZ=${TZ}
       - DATABASE_JDBC_URL=jdbc:postgresql://postgres_17:5432/ejbca
-      - DATABASE_USER=$postgres_DB_USER
-      - DATABASE_PASSWORD=$postgres_DB_PASS
+      - DATABASE_USER=${postgres_DB_USER}
       - LOG_LEVEL_APP=INFO
       - LOG_LEVEL_SERVER=INFO
-      - TLS_SETUP_ENABLED=simple
+      - TLS_SETUP_ENABLED=true
       - EJBCA_HTTPSERVER_PROXIED=false
       - PROXY_HTTP_Bind=0.0.0.0
-      - PASSWORD_ENCRYPTION_KEY=$password_encription_key
+      - PASSWORD_ENCRYPTION_KEY=${password_encription_key}
+
+    # Keine Entrypoint- oder Command-Verbiegungen nötig
     ports:
       - "8773:8443"
-    # volumes:
-    #   - $APPDIR/ejbca:/mnt/persistent
+    volumes:
+      - ${APPDIR}/ejbca:/opt/keyfactor/persistent
+      - ${APPDIR}/ejbca/persistent:/mnt/persistent
     labels:
       - "traefik.enable=true"
-      # HTTP Routers
       - "traefik.http.routers.ejbca-rtr.entrypoints=websecure"
-      - "traefik.http.routers.ejbca-rtr.rule=Host(`pki.$DOMAINNAME_1`)"
-      # Middlewares
+      - "traefik.http.routers.ejbca-rtr.rule=Host(`pki.${DOMAINNAME_1}`)"
       - "traefik.http.routers.ejbca-rtr.middlewares=chain-no-auth@file"
-      # HTTP Services
       - "traefik.http.routers.ejbca-rtr.service=ejbca-svc"
       - "traefik.http.services.ejbca-svc.loadbalancer.server.port=8443"

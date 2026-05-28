@@ -5,13 +5,13 @@ services:
     image: lscr.io/linuxserver/rdesktop:latest
     security_opt:
       - seccomp:unconfined #optional
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     network_mode: host
     environment:
-      - PUID=$PUID
-      - PGID=$PGID
-      - TZ=$TZ
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
 #      - SUBFOLDER=/ #optional
 #    volumes:
 #      - /path/to/data:/config

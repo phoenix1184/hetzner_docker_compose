@@ -9,8 +9,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    restart: $RESTARTPOL
-    user: "$PUID:$PGID"
+    restart: ${RESTARTPOL}
+    user: "${PUID}:${PGID}"
     profiles: ["home", "all"]
     networks:
       - t3_proxy
@@ -18,12 +18,12 @@ services:
       - 1883
       - 9001
     volumes:
-      - $APPDIR/mosquitto/config:/mosquitto/config:ro
-      - $APPDIR/mosquitto/data:/mosquitto/data
-#      - $APPDIR/mosquitto:/etc/mosquitto
+      - ${APPDIR}/mosquitto/config:/mosquitto/config:ro
+      - ${APPDIR}/mosquitto/data:/mosquitto/data
+#      - ${APPDIR}/mosquitto:/etc/mosquitto
       - $DOCKERDIR/logs/hetzner/mosquitto:/mosquitto/log
     environment:     
-      - TZ=$TZ
+      - TZ=${TZ}
     mem_limit: 128m
     cpus: 0.50
     pids_limit: 128
@@ -39,8 +39,8 @@ services:
       - "traefik.tcp.routers.tcpr_mqtt.entrypoints=mqtt"
       - "traefik.http.routers.tcpr_mqttsecure.entrypoints=mqttsecure"
 
-      - "traefik.tcp.routers.tcpr_mqtt.rule=HostSNI(`mqtt.$DOMAINNAME_1`)"
-      - "traefik.http.routers.tcpr_mqttsecure.rule=Host(`mqtt.$DOMAINNAME_1`)"
+      - "traefik.tcp.routers.tcpr_mqtt.rule=HostSNI(`mqtt.${DOMAINNAME_1}`)"
+      - "traefik.http.routers.tcpr_mqttsecure.rule=Host(`mqtt.${DOMAINNAME_1}`)"
 
       - "traefik.tcp.routers.tcpr_mqtt.service=mqtt"
       - "traefik.http.routers.tcpr_mqttsecure.service=mqttsecure"

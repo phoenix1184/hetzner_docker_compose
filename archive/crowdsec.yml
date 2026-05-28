@@ -4,7 +4,7 @@ services:  # CrowdSec - Open-source & collaborative security IPS
     image: crowdsecurity/crowdsec:latest
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
       crowdsec_net:
@@ -14,13 +14,13 @@ services:  # CrowdSec - Open-source & collaborative security IPS
     volumes:
       - $DOCKERDIR/logs/hetzner/traefik:/logs/hetzner/traefik:ro
       - /var/log:/var/log:ro
-      - $APPDIR/crowdsec/data:/var/lib/crowdsec/data
-      - $APPDIR/crowdsec/config:/etc/crowdsec  
+      - ${APPDIR}/crowdsec/data:/var/lib/crowdsec/data
+      - ${APPDIR}/crowdsec/config:/etc/crowdsec  
     environment:
       COLLECTIONS: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/whitelist-good-actors crowdsecurity/iptables crowdsecurity/linux"
-      GID: $PGID
+      GID: ${PGID}
       CUSTOM_HOSTNAME: $CSHOSTNAME
-      TZ: $TZ
+      TZ: ${TZ}
 
   # CrowdSec Bouncer - Traefik
   crowdsec-bouncer-traefik:
@@ -28,7 +28,7 @@ services:  # CrowdSec - Open-source & collaborative security IPS
     image: fbonalair/traefik-crowdsec-bouncer:latest
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
       - crowdsec_net
@@ -40,7 +40,7 @@ services:  # CrowdSec - Open-source & collaborative security IPS
       - CROWDSEC_BOUNCER_API_KEY=$CROWDSEC_BOUNCER_TRAEFIK_API_KEY
       - CROWDSEC_AGENT_HOST=crowdsec:8383 # CrowdSec host and port
       - CROWDSEC_BOUNCER_LOG_LEVEL=2 # https://pkg.go.dev/github.com/rs/zerolog#readme-leveled-logging
-      - TZ=$TZ
+      - TZ=${TZ}
 
 
 #  # CrowdSec Bouncer - Cloudflare
@@ -49,12 +49,12 @@ services:  # CrowdSec - Open-source & collaborative security IPS
 #    image: crowdsecurity/cloudflare-bouncer
 #    security_opt:
 #      - no-new-privileges:true
-#    restart: $RESTARTPOL
+#    restart: ${RESTARTPOL}
 #    profiles: ["security", "all"]
 #    networks:
 #      - t3_proxy
 #    volumes:
-#      - $APPDIR/cloudflare-bouncer/cfg.yaml:/etc/crowdsec/bouncers/crowdsec-cloudflare-bouncer.yaml
+#      - ${APPDIR}/cloudflare-bouncer/cfg.yaml:/etc/crowdsec/bouncers/crowdsec-cloudflare-bouncer.yaml
 #
 #  # CrowdSec Blocklist Mirror - For PiHole/AdGuard Use
 #  crowdsec-blocklist:
@@ -62,19 +62,19 @@ services:  # CrowdSec - Open-source & collaborative security IPS
 #    image: crowdsecurity/blocklist-mirror
 #    security_opt:
 #      - no-new-privileges:true
-#    restart: $RESTARTPOL
+#    restart: ${RESTARTPOL}
 #    profiles: ["security", "all"]
 #    networks:
 #      - t3_proxy
 #    ports: 
 #      - 41412:41412
 #    volumes:
-#      - $APPDIR/crowdsec-blocklist/cfg.yaml:/etc/crowdsec/bouncers/crowdsec-blocklist-mirror.yaml
+#      - ${APPDIR}/crowdsec-blocklist/cfg.yaml:/etc/crowdsec/bouncers/crowdsec-blocklist-mirror.yaml
 #    labels:
 #      - "traefik.enable=true"
 #      # HTTP Routers
 #      - "traefik.http.routers.blocklist-rtr.entrypoints=websecure"
-#      - "traefik.http.routers.blocklist-rtr.rule=Host(`blocklist.$DOMAINNAME_1`)"
+#      - "traefik.http.routers.blocklist-rtr.rule=Host(`blocklist.${DOMAINNAME_1}`)"
 #      # Middlewares
 #      - "traefik.http.routers.blocklist-rtr.middlewares=chain-no-auth@file"
 #      # HTTP Services

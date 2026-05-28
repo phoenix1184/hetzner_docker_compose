@@ -13,12 +13,12 @@ services:
     volumes:
       - $DOCKERDIR:/data/docker
       - $USERDIR:/data/server
-      - $APPDIR/vscode:/data/data
-      - $APPDIR/vscode:/config
+      - ${APPDIR}/vscode:/data/data
+      - ${APPDIR}/vscode:/config
     environment:
-      TZ: $TZ
-      PUID: $PUID
-      PGID: $PGID
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
       DOCKER_HOST: tcp://socket-proxy:2375
       # PASSWORD: $VSCODE_PASSWORD
       # HASHED_PASSWORD: #optional
@@ -30,7 +30,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.vscode-rtr.entrypoints=websecure-external"
-      - "traefik.http.routers.vscode-rtr.rule=Host(`code.$DOMAINNAME_1`)"
+      - "traefik.http.routers.vscode-rtr.rule=Host(`code.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.vscode-rtr.middlewares=chain-authentik-auth@file"
       # HTTP Services

@@ -5,7 +5,7 @@ services:
     command: -H tcp://socket-proxy:2375    
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
       - t3_proxy
@@ -13,9 +13,9 @@ services:
 #    ports:
 #      - "9005:9000"
     environment:
-      - TZ=$TZ    
+      - TZ=${TZ}    
     volumes:
-      - $APPDIR/portainer/data:/data # Change to local directory if you want to save/transfer config locally
+      - ${APPDIR}/portainer/data:/data # Change to local directory if you want to save/transfer config locally
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     mem_limit: 512m
@@ -25,7 +25,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.portainer-rtr.entrypoints=websecure-external,websecure"
-      - "traefik.http.routers.portainer-rtr.rule=Host(`portainer.$DOMAINNAME_1`)"
+      - "traefik.http.routers.portainer-rtr.rule=Host(`portainer.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.portainer-rtr.middlewares=chain-authentik-auth@file"
       # HTTP Services

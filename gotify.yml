@@ -16,7 +16,7 @@ services:
     environment:
       GOTIFY_REGISTRATION: "false"
     volumes:
-      - $APPDIR/gotify/gotify-data:/app/data
+      - ${APPDIR}/gotify/gotify-data:/app/data
     mem_limit: 256m
     cpus: 0.50
     pids_limit: 128
@@ -33,7 +33,7 @@ services:
     container_name: igotify
     hostname: igotify
     image: ghcr.io/androidseb25/igotify-notification-assist:latest
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -42,7 +42,7 @@ services:
     tmpfs:
       - /tmp
     volumes:
-      - $APPDIR/gotify/igotify-data:/app/data
+      - ${APPDIR}/gotify/igotify-data:/app/data
     environment:
       GOTIFY_URLS: "http://gotify"
       GOTIFY_CLIENT_TOKENS: ${gotify_client_token}

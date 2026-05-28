@@ -9,23 +9,23 @@ services:
     cap_add:
       - SETGID
       - SETUID      
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["maintenance", "all"]
     networks:
       - t3_proxy
     volumes:
-      - $APPDIR/gitea/data:/data
+      - ${APPDIR}/gitea/data:/data
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     environment:
-      - USER_UID=$PUID
-      - USER_GID=$PGID
+      - USER_UID=${PUID}
+      - USER_GID=${PGID}
       - GITEA__database__DB_TYPE=postgres
       - GITEA__database__HOST=postgres_17:5432
-      - GITEA__database__NAME=$gitea_DB_NAME
-      - GITEA__database__USER=$postgres_DB_USER
+      - GITEA__database__NAME=${gitea_DB_NAME}
+      - GITEA__database__USER=${postgres_DB_USER}
       - GITEA__database__PASSWD__FILE=/run/secrets/postgres_db_pass
-      - TZ=$TZ
+      - TZ=${TZ}
     secrets:
       - postgres_db_pass
     mem_limit: 1g
@@ -35,7 +35,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.gitea-rtr.entrypoints=websecure,websecure-external"
-      - "traefik.http.routers.gitea-rtr.rule=Host(`gitea.$DOMAINNAME_1`)"
+      - "traefik.http.routers.gitea-rtr.rule=Host(`gitea.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.gitea-rtr.middlewares=chain-no-auth@file"
       # HTTP Services

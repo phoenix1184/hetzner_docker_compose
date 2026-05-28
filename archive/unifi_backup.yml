@@ -5,13 +5,13 @@ services:
     container_name: unifi-db
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
     volumes:
-      - $APPDIR/unifi/database:/data/db
-      - $APPDIR/unifi/database/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+      - ${APPDIR}/unifi/database:/data/db
+      - ${APPDIR}/unifi/database/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
 
   #unifi
   unifi-network-application:
@@ -19,14 +19,14 @@ services:
     container_name: unifi-network-application
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
     environment:
-      - PUID=$PUID
-      - PGID=$PGID
-      - TZ=$TZ
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
       - MONGO_USER=unifius
       - MONGO_PASS=Xie9U2rrQzCz
       - MONGO_HOST=unifi-db
@@ -37,7 +37,7 @@ services:
    #   - MONGO_TLS= #optional
    #   - MONGO_AUTHSOURCE= #optional
     volumes:
-      - $APPDIR/unifi:/config
+      - ${APPDIR}/unifi:/config
     expose:
       - 8443
       - 8082
@@ -49,11 +49,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.unifi.entrypoints=websecure"
-      - "traefik.http.routers.unifi.rule=Host(`unifi.$DOMAINNAME_1`)"
+      - "traefik.http.routers.unifi.rule=Host(`unifi.${DOMAINNAME_1}`)"
       - "traefik.http.middlewares.unifi-https-redirect.redirectscheme.scheme=https"
       - "traefik.http.routers.unifi.middlewares=unifi-https-redirect"
       - "traefik.http.routers.unifi-secure.entrypoints=websecure"
-      - "traefik.http.routers.unifi-secure.rule=Host(`unifi.$DOMAINNAME_1`)"
+      - "traefik.http.routers.unifi-secure.rule=Host(`unifi.${DOMAINNAME_1}`)"
       - "traefik.http.routers.unifi-secure.tls=true"
       - "traefik.http.routers.unifi-secure.tls.certresolver=dns-cloudflare"
       - "traefik.http.routers.unifi-secure.tls.options=tls-opts@file"

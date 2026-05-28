@@ -5,14 +5,14 @@ services:
     image: linuxserver/webtop:debian-kde
     security_opt:
       - seccomp:unconfined #optional
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
     environment:
-      - PUID=$PUID
-      - PGID=$PGID
-      - TZ=$TZ
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
 #      - SUBFOLDER=/ #optional
       - TITLE=Webtop #optional
       - VNC_PW=password
@@ -29,7 +29,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.webtop-rtr.entrypoints=websecure-external"
-      - "traefik.http.routers.webtop-rtr.rule=Host(`webtop.$DOMAINNAME_1`)"
+      - "traefik.http.routers.webtop-rtr.rule=Host(`webtop.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.webtop-rtr.middlewares=chain-authentik-auth@file"
 #      # HTTP Services

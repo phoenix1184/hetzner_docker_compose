@@ -6,22 +6,22 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    restart: $RESTARTPOL
-    user: "$PUID:$PGID"
+    restart: ${RESTARTPOL}
+    user: "${PUID}:${PGID}"
     profiles: ["apps", "all"]
     networks:
       # - wiki_net
       - t3_proxy
     volumes:
-      - $APPDIR/wikijs/config:/config:ro
-      - $APPDIR/wikijs/data:/data:rw
-      - $APPDIR/wikijs/data/content:/wiki/data/content
+      - ${APPDIR}/wikijs/config:/config:ro
+      - ${APPDIR}/wikijs/data:/data:rw
+      - ${APPDIR}/wikijs/data/content:/wiki/data/content
     environment:
-      TZ: $TZ
+      TZ: ${TZ}
       DB_TYPE: postgres
       DB_HOST: postgres_17
       DB_PORT: 5432
-      DB_USER: $postgres_DB_USER
+      DB_USER: ${postgres_DB_USER}
       DB_PASS_FILE: /run/secrets/postgres_db_pass
       DB_NAME: $wiki_DB_NAME
     secrets:
@@ -33,7 +33,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.wikijs-rtr.entrypoints=websecure-external,websecure"
-      - "traefik.http.routers.wikijs-rtr.rule=Host(`wiki.$DOMAINNAME_1`)"
+      - "traefik.http.routers.wikijs-rtr.rule=Host(`wiki.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.wikijs-rtr.middlewares=chain-authentik-auth@file"
       # HTTP Services

@@ -11,7 +11,7 @@ services:
     tmpfs:
       - /tmp
       - /run
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
       - authentik_net
@@ -21,18 +21,18 @@ services:
       - ${APPDIR}/authentik/templates:/templates:ro
       - ${APPDIR}/authentik/public_media:/media/public # für frei zugängliche Assets
     environment:
-      AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
+      AUTHENTIK_HOST: https://auth.${DOMAINNAME_1}
       AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgres_17
-      AUTHENTIK_POSTGRESQL__USER: $postgres_DB_USER
+      AUTHENTIK_POSTGRESQL__USER: ${postgres_DB_USER}
       AUTHENTIK_POSTGRESQL__PASSWORD: file:///run/secrets/postgres_db_pass
-      AUTHENTIK_POSTGRESQL__NAME: $authentik_DB_NAME
+      AUTHENTIK_POSTGRESQL__NAME: ${authentik_DB_NAME}
       AUTHENTIK_SECRET_KEY: file:///run/secrets/authentik_secret_key
       AUTHENTIK_LOG_LEVEL: warning
-      PUID: $PUID
-      PGID: $PGID
+      PUID: ${PUID}
+      PGID: ${PGID}
     env_file:
-      - $APPDIR/authentik/.container-vars.env
+      - ${APPDIR}/authentik/.container-vars.env
     secrets:
       - postgres_db_pass
       - authentik_secret_key
@@ -45,8 +45,8 @@ services:
       # HTTP Routers
       traefik.http.routers.authentik-rtr.entrypoints: websecure-external,websecure
       traefik.http.routers.authentik-rtr.rule: >
-        Host(`auth.$DOMAINNAME_1`) ||
-        (HostRegexp(`{subdomain:[a-z0-9-]+}.$DOMAINNAME_1`) &&
+        Host(`auth.${DOMAINNAME_1}`) ||
+        (HostRegexp(`{subdomain:[a-z0-9-]+}.${DOMAINNAME_1}`) &&
         PathPrefix(`/outpost.goauthentik.io/`))
       traefik.http.routers.authentik-rtr.middlewares: chain-no-auth@file
 
@@ -62,7 +62,7 @@ services:
 #    user: root
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["core", "all"]
     networks:
       - t3_proxy
@@ -73,18 +73,18 @@ services:
       - ${APPDIR}/authentik/templates:/templates:ro
       - ${APPDIR}/authentik/public_media:/media/public # für frei zugängliche Assets
     environment:
-      AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
+      AUTHENTIK_HOST: https://auth.${DOMAINNAME_1}
       AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_POSTGRESQL__HOST: postgres_17
-      AUTHENTIK_POSTGRESQL__USER: $postgres_DB_USER
+      AUTHENTIK_POSTGRESQL__USER: ${postgres_DB_USER}
       AUTHENTIK_POSTGRESQL__PASSWORD: file:///run/secrets/postgres_db_pass
-      AUTHENTIK_POSTGRESQL__NAME: $authentik_DB_NAME
+      AUTHENTIK_POSTGRESQL__NAME: ${authentik_DB_NAME}
       AUTHENTIK_SECRET_KEY: file:///run/secrets/authentik_secret_key
       AUTHENTIK_LOG_LEVEL: warning
       AUTHENTIK_OUTPOSTS__DISCOVER: true
       DOCKER_HOST: http://socket-proxy:2375
     env_file:
-      - $APPDIR/authentik/.container-vars.env
+      - ${APPDIR}/authentik/.container-vars.env
     secrets:
       - postgres_db_pass
       - authentik_secret_key
@@ -95,7 +95,7 @@ services:
   # authentik_ldap:
   #   container_name: authentik_ldap
   #   image: ghcr.io/goauthentik/ldap:${AUTHENTIK_TAG:-2026.5}
-  #   restart: $RESTARTPOL
+  #   restart: ${RESTARTPOL}
   #   security_opt:
   #     - no-new-privileges:true
   #   networks:
@@ -104,6 +104,6 @@ services:
   #     - "389:3389"
   #     - "636:6636"
   #   environment:
-  #     AUTHENTIK_HOST: https://auth.$DOMAINNAME_1
+  #     AUTHENTIK_HOST: https://auth.${DOMAINNAME_1}
   #     AUTHENTIK_INSECURE: "false"
   #     AUTHENTIK_TOKEN: ${authentik_LDAP_TOKEN}

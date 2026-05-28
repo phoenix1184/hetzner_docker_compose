@@ -9,12 +9,12 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["databases", "all"]
     networks:
       - t3_proxy
     environment:
-      - TZ=$TZ
+      - TZ=${TZ}
     deploy:
       resources:
         limits:
@@ -28,7 +28,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.adminer-rtr.entrypoints=websecure"
-      - "traefik.http.routers.adminer-rtr.rule=Host(`adminer.$DOMAINNAME_1`)"
+      - "traefik.http.routers.adminer-rtr.rule=Host(`adminer.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.adminer-rtr.middlewares=chain-authentik-auth@file"
       # HTTP Services

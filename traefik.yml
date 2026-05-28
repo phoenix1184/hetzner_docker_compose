@@ -36,8 +36,8 @@ services:
       - --entrypoints.websecure-external.http.tls.domains[0].main=${DOMAINNAME_1} #websecure
       - --entrypoints.websecure-external.http.tls.domains[0].sans=*.${DOMAINNAME_1} #websecure external
 
-      # - --entrypoints.websecure.http.tls.domains[1].main=$DOMAINNAME_2 # Pulls main cert for second domain
-      # - --entrypoints.websecure.http.tls.domains[1].sans=*.$DOMAINNAME_2 # Pulls wildcard cert for second domain
+      # - --entrypoints.websecure.http.tls.domains[1].main=${DOMAINNAME_2} # Pulls main cert for second domain
+      # - --entrypoints.websecure.http.tls.domains[1].sans=*.${DOMAINNAME_2} # Pulls wildcard cert for second domain
 
       # Redirect HTTP -> HTTPS
       - --entrypoints.web.http.redirections.entrypoint.to=websecure #websecure
@@ -153,7 +153,7 @@ services:
       - $DOCKERDIR/appdata/traefik3/acme/acme.json:/acme.json # Certs File 
       - $DOCKERDIR/logs/$HOSTNAME/traefik:/logs # Traefik logs
     environment:
-      - TZ=$TZ
+      - TZ=${TZ}
       - CF_DNS_API_TOKEN_FILE=/run/secrets/cf_dns_api_token    
       - HTPASSWD_FILE=/run/secrets/basic_auth_credentials # HTTP Basic Auth Credentials
       - DOMAINNAME_1 # Passing the domain name to traefik container to be able to use the variable in rules. 
@@ -164,7 +164,7 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.traefik-rtr.entrypoints=websecure"
-      - "traefik.http.routers.traefik-rtr.rule=Host(`traefik.$DOMAINNAME_1`)"
+      - "traefik.http.routers.traefik-rtr.rule=Host(`traefik.${DOMAINNAME_1}`)"
       # Services - API
       - "traefik.http.routers.traefik-rtr.service=api@internal"
       # Middlewares

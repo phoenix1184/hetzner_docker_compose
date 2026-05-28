@@ -4,15 +4,15 @@ services:
     image: redis:alpine
     security_opt:
       - no-new-privileges:true
-    restart: $RESTARTPOL
-    user: "$PUID:$PGID"
+    restart: ${RESTARTPOL}
+    user: "${PUID}:${PGID}"
     profiles: ["databases", "all"]
     networks:
       - t3_proxy
     volumes:
-      - $APPDIR/redis/data:/data
+      - ${APPDIR}/redis/data:/data
     environment:
-      - TZ=$TZ
+      - TZ=${TZ}
     ports:
       - "127.0.0.1:6379:6379"
     command: >

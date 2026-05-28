@@ -13,19 +13,19 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
       - socket_proxy
     volumes:
-      - $APPDIR/dashboard/config:/app/config # Make sure your local config directory exists
+      - ${APPDIR}/dashboard/config:/app/config # Make sure your local config directory exists
     environment:
-      - TZ=$TZ
+      - TZ=${TZ}
       - DOCKER_HOST=tcp://socket-proxy:2375
       - HOMEPAGE_ALLOWED_HOSTS=dashboard.myiot.onl
-      - PUID=$PUID
-      - PGID=$PGID
+      - PUID=${PUID}
+      - PGID=${PGID}
     mem_limit: 256m
     cpus: 0.50
     pids_limit: 128
@@ -33,6 +33,6 @@ services:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.dashboard-rtr.entrypoints=websecure-external,websecure"
-      - "traefik.http.routers.dashboard-rtr.rule=Host(`dashboard.$DOMAINNAME_1`)"
+      - "traefik.http.routers.dashboard-rtr.rule=Host(`dashboard.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.dashboard-rtr.middlewares=chain-no-auth@file"

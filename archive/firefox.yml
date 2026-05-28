@@ -6,16 +6,16 @@ services:
     security_opt:
       - no-new-privileges:true
       - seccomp:unconfined # October 15, 2020 https://github.com/jlesage/docker-firefox/blob/master/README.md#allowing-the-membarrier-system-call
-    restart: $RESTARTPOL
+    restart: ${RESTARTPOL}
     profiles: ["apps", "all"]
     networks:
       - t3_proxy
 #    ports:
 #      - "5900:5900"
     environment:
-      USER_ID: $PUID
-      GROUP_ID: $PGID
-      TZ: $TZ
+      USER_ID: ${PUID}
+      GROUP_ID: ${PGID}
+      TZ: ${TZ}
       UMASK: 002
       KEEP_APP_RUNNING: 1
       CLEAN_TMP_DIR: 1
@@ -28,14 +28,14 @@ services:
       WEB_LISTENING_PORT: 5800
       VNC_LISTENING_PORT: 5900
     volumes:
-      - $APPDIR/firefox:/config
-      - $APPDIR/firefox/downloads:/data/downloads
+      - ${APPDIR}/firefox:/config
+      - ${APPDIR}/firefox/downloads:/data/downloads
       - /dev/shm:/dev/shm
     labels:
       - "traefik.enable=true"
       # HTTP Routers
       - "traefik.http.routers.firefox-rtr.entrypoints=websecure-external"
-      - "traefik.http.routers.firefox-rtr.rule=Host(`firefox.$DOMAINNAME_1`)"
+      - "traefik.http.routers.firefox-rtr.rule=Host(`firefox.${DOMAINNAME_1}`)"
       # Middlewares
       - "traefik.http.routers.firefox-rtr.middlewares=chain-authentik-auth@file"
 #      # HTTP Services
