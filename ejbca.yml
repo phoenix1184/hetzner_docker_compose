@@ -7,8 +7,8 @@ services:
       - no-new-privileges:true # Maximale Sicherheit bleibt aktiv
     read_only: false
     cap_drop:
-      - ALL                     # alle Linux-Caps entfernen
-    tmpfs:                      # flüchtige Schreibpfade im RAM
+      - ALL
+    tmpfs:
       - /tmp
       - /run
     restart: ${RESTARTPOL}
@@ -25,21 +25,32 @@ services:
       - LOG_LEVEL_APP=INFO
       - LOG_LEVEL_SERVER=INFO
       - TLS_SETUP_ENABLED=true
-      - EJBCA_HTTPSERVER_PROXIED=true
+      - EJBCA_HTTPSERVER_PROXIED=false
       - PROXY_HTTP_Bind=0.0.0.0
       - PASSWORD_ENCRYPTION_KEY=${password_encription_key}
     ports:
-      - "8773:8443"
+      - "127.0.0.1:8773:8443"
     volumes:
       - ${APPDIR}/ejbca:/opt/keyfactor/persistent
       - ${APPDIR}/ejbca/persistent:/mnt/persistent
-    pids_limit: 256             # etwas Reserve für Java
-    mem_limit: 2g               # je nach Host anpassen
-    cpus: "2.0"                 # CPU begrenzen
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: "2.0"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -k -f https://127.0.0.1:8443/ejbca/publicweb/healthcheck/ejbcahealth || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 190s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.ejbca-rtr.entrypoints=websecure"
-      - "traefik.http.routers.ejbca-rtr.rule=Host(`pki.${DOMAINNAME_1}`)"
-      - "traefik.http.routers.ejbca-rtr.middlewares=chain-no-auth@file"
-      - "traefik.http.routers.ejbca-rtr.service=ejbca-svc"
-      - "traefik.http.services.ejbca-svc.loadbalancer.server.port=8443"
+      - "traefik.docker.network=t3_proxy"
+
+      # TCP Router für TLS/mTLS-Passthrough
+      - "traefik.tcp.routers.ejbca-tcp-rtr.entrypoints=websecure"
+      - "traefik.tcp.routers.ejbca-tcp-rtr.rule=HostSNI(`pki.${DOMAINNAME_1}`)"
+      - "traefik.tcp.routers.ejbca-tcp-rtr.tls=true"
+      - "traefik.tcp.routers.ejbca-tcp-rtr.tls.passthrough=true"
+      - "traefik.tcp.routers.ejbca-tcp-rtr.service=ejbca-tcp-svc"
+
+      - "traefik.tcp.services.ejbca-tcp-svc.loadbalancer.server.port=8443"
